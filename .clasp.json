@@ -1,6 +1,6 @@
 {
   "scriptId": "1QZE6Frde86c06aDIrK8PIGwi9mkcVQaTHC-ffFe7hyEQudGL1ZR6RWHJ",
-  "rootDir": "",
+  "rootDir": "gas-backend",
   "scriptExtensions": [
     ".js",
     ".gs"
