@@ -1,0 +1,215 @@
+<script setup lang="ts">
+import { ref, computed } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { useAuthStore } from '@/stores/auth';
+import { useStocktakeStore } from '@/stores/stocktake';
+import ConfirmModal from './ConfirmModal.vue';
+
+const route = useRoute();
+const router = useRouter();
+const authStore = useAuthStore();
+const stocktakeStore = useStocktakeStore();
+
+const showLogoutConfirm = ref(false);
+const loggingOut = ref(false);
+
+const locationLabel = computed(() => {
+  const loc = stocktakeStore.currentLocation;
+  if (!loc) return '尚未選擇格位（點此選櫃）';
+  return loc.displayTitle || `[${loc.shortCode}] ${loc.siteName} ${loc.spaceName} ${loc.shelfName}`;
+});
+
+async function handleConfirmLogout() {
+  loggingOut.value = true;
+  try {
+    await authStore.logout();
+    stocktakeStore.setLocation(null);
+    stocktakeStore.clearLastBatch();
+    showLogoutConfirm.value = false;
+    await router.replace('/bind');
+  } finally {
+    loggingOut.value = false;
+  }
+}
+
+function goLocations() {
+  router.push('/locations');
+}
+
+function goStocktake() {
+  const cell = stocktakeStore.currentLocation?.cellCode;
+  if (cell) {
+    router.push({ path: '/stocktake', query: { cell } });
+  } else {
+    router.push('/stocktake');
+  }
+}
+
+function goInbound() {
+  router.push('/inbound');
+}
+</script>
+
+<template>
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <div class="capsule-row">
+        <div class="capsule capsule-user">
+          <span class="capsule-text">👤 {{ authStore.user?.name || '志工' }}</span>
+          <button
+            type="button"
+            class="capsule-switch-btn"
+            @click="showLogoutConfirm = true"
+          >
+            切換
+          </button>
+        </div>
+
+        <button
+          type="button"
+          class="capsule capsule-loc"
+          @click="goLocations"
+        >
+          <span class="capsule-loc-text">📍 {{ locationLabel }}</span>
+        </button>
+      </div>
+
+      <nav class="nav-tabs" aria-label="主要功能">
+        <button
+          type="button"
+          class="nav-tab"
+          :class="{ active: route.path === '/stocktake' }"
+          @click="goStocktake"
+        >
+          📸 批次盤點
+        </button>
+        <button
+          type="button"
+          class="nav-tab"
+          :class="{ active: route.path === '/locations' }"
+          @click="goLocations"
+        >
+          🗂️ 選擇格位
+        </button>
+        <button
+          type="button"
+          class="nav-tab"
+          :class="{ active: route.path === '/inbound' }"
+          @click="goInbound"
+        >
+          📦 雙照建檔
+        </button>
+      </nav>
+    </div>
+
+    <ConfirmModal
+      :open="showLogoutConfirm"
+      title="確認切換志工人員？"
+      :message="`目前登入身分：${authStore.user?.name || '志工'}（${authStore.user?.userId || ''}）。切換後需重新輸入姓名與手機末 4 碼。`"
+      confirm-text="確定切換"
+      cancel-text="取消"
+      :loading="loggingOut"
+      @confirm="handleConfirmLogout"
+      @cancel="showLogoutConfirm = false"
+    />
+  </header>
+</template>
+
+<style scoped>
+.top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--primary);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16);
+}
+
+.top-bar-inner {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 10px 12px 10px;
+}
+
+.capsule-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.capsule {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 999px;
+  padding: 6px 10px 6px 14px;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  min-height: 48px;
+}
+
+.capsule-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.capsule-switch-btn {
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid #ffffff;
+  background: #ffffff;
+  color: var(--primary);
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.capsule-loc {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  background: #f0fdf4;
+  color: var(--primary);
+  border-color: #86efac;
+  padding: 8px 14px;
+}
+
+.capsule-loc-text {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+  word-break: break-word;
+}
+
+.nav-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.nav-tab {
+  min-height: 48px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 6px 4px;
+}
+
+.nav-tab.active {
+  background: #ffffff;
+  color: var(--primary);
+  border-color: #ffffff;
+}
+</style>
