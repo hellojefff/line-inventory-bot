@@ -40,6 +40,15 @@ function generateSessionToken_() {
   return 'st_' + Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '').slice(0, 8);
 }
 
+function normalizeTwPhone_(raw) {
+  if (raw === null || raw === undefined) return '';
+  const digits = raw.toString().replace(/[^0-9]/g, '');
+  if (/^9\d{8}$/.test(digits)) {
+    return '0' + digits;
+  }
+  return digits;
+}
+
 /**
  * 實名一次綁定並簽發長效 Session Token
  * @param {{name: string, phone: string, deviceLabel?: string}} payload
@@ -50,7 +59,7 @@ function bindVolunteerSession(payload) {
   const deviceLabel = payload && payload.deviceLabel ? payload.deviceLabel.toString().trim().slice(0, 100) : '';
 
   const cleanName = inputName.replace(/\s+/g, '');
-  const cleanPhone = inputPhoneRaw.replace(/[^0-9]/g, '');
+  const cleanPhone = normalizeTwPhone_(inputPhoneRaw);
 
   if (!cleanName) {
     throw createAppError(ERR_CODE.VALIDATION_ERROR, '請輸入您的姓名');
@@ -92,7 +101,7 @@ function bindVolunteerSession(payload) {
         sameNameRows.push({
           userId: row[userIdIdx] ? row[userIdIdx].toString().trim() : '',
           name: row[nameIdx].toString().trim(),
-          dbPhone: row[phoneIdx] ? row[phoneIdx].toString().replace(/[^0-9]/g, '') : '',
+          dbPhone: row[phoneIdx] ? normalizeTwPhone_(row[phoneIdx]) : '',
           dept: deptIdx !== undefined && row[deptIdx] ? row[deptIdx].toString().trim() : '基本志工',
           title: titleIdx !== undefined && row[titleIdx] ? row[titleIdx].toString().trim() : '志工',
           disabled: disabledIdx !== undefined ? isUserDisabledFlag_(row[disabledIdx]) : false,

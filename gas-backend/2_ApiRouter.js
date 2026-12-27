@@ -385,6 +385,29 @@ function dispatchApiAction_(action, authUser, payload, clientRequestId) {
       };
     }
 
+    // ==================== 管理員維護端點（僅限 ADMIN） ====================
+    case 'admin.healthCheck': {
+      if (!authUser || authUser.role !== 'ADMIN') {
+        throw createAppError(ERR_CODE.LOG_FORBIDDEN, '僅限管理員 (ADMIN) 執行此操作');
+      }
+      const report = runDataHealthCheck();
+      return {
+        message: '資料健檢完成（唯讀）',
+        data: report
+      };
+    }
+
+    case 'admin.ensureSchema': {
+      if (!authUser || authUser.role !== 'ADMIN') {
+        throw createAppError(ERR_CODE.LOG_FORBIDDEN, '僅限管理員 (ADMIN) 執行此操作');
+      }
+      const schemaRes = ensureV3Schema();
+      return {
+        message: 'Schema 增量初始化完成',
+        data: schemaRes
+      };
+    }
+
     default:
       throw createAppError(ERR_CODE.VALIDATION_ERROR, `未知的 API action: ${action}`);
   }
