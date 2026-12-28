@@ -1,0 +1,134 @@
+{
+  "version": "2026-12-29",
+  "spaces": {
+    "DA-004": {
+      "spaceName": "小教室",
+      "floorplanImage": "maps/DA-004/floorplan.webp",
+      "floorplanHotspots": [
+        {
+          "id": "fp-z04",
+          "label": "流理台及下方抽屜櫃子",
+          "zoneIds": ["DA-004-Z04"],
+          "x": 3.0,
+          "y": 2.4,
+          "w": 93.2,
+          "h": 11.4
+        },
+        {
+          "id": "fp-z01-z03",
+          "label": "書架藏書區／下櫃",
+          "zoneIds": ["DA-004-Z01", "DA-004-Z03"],
+          "x": 81.5,
+          "y": 14.8,
+          "w": 15.6,
+          "h": 57.5
+        },
+        {
+          "id": "fp-z02",
+          "label": "書架旁置物櫃",
+          "zoneIds": ["DA-004-Z02"],
+          "x": 81.5,
+          "y": 72.8,
+          "w": 15.6,
+          "h": 21.0
+        },
+        {
+          "id": "fp-z05",
+          "label": "電視牆",
+          "zoneIds": ["DA-004-Z05"],
+          "x": 31.5,
+          "y": 86.2,
+          "w": 43.0,
+          "h": 9.8
+        }
+      ],
+      "referenceImages": [
+        { "title": "參考全景 1 (IMG_0962)", "image": "maps/DA-004/ref_01_IMG_0962.webp" },
+        { "title": "參考全景 2 (IMG_0965)", "image": "maps/DA-004/ref_02_IMG_0965.webp" },
+        { "title": "參考全景 3 (IMG_0966)", "image": "maps/DA-004/ref_03_IMG_0966.webp" },
+        { "title": "參考全景 4 (IMG_0967)", "image": "maps/DA-004/ref_04_IMG_0967.webp" },
+        { "title": "參考全景 5 (IMG_0968)", "image": "maps/DA-004/ref_05_IMG_0968.webp" },
+        { "title": "參考全景 6 (IMG_0969)", "image": "maps/DA-004/ref_06_IMG_0969.webp" }
+      ],
+      "zones": [
+        {
+          "zoneId": "DA-004-Z01",
+          "zoneName": "書架藏書區",
+          "coverImage": "maps/DA-004/DA-004-Z01_cover.webp",
+          "hotspotBoards": [
+            {
+              "boardId": "z01-main",
+              "title": "書架藏書區正面照",
+              "image": "maps/DA-004/DA-004-Z01_cover.webp",
+              "hotspots": []
+            }
+          ]
+        },
+        {
+          "zoneId": "DA-004-Z02",
+          "zoneName": "書架旁置物櫃",
+          "coverImage": "maps/DA-004/DA-004-Z02_cover.webp",
+          "hotspotBoards": [
+            {
+              "boardId": "z02-main",
+              "title": "書架旁置物櫃（開門正面）",
+              "image": "maps/DA-004/DA-004-Z02_cover.webp",
+              "hotspots": []
+            },
+            {
+              "boardId": "z02-alt",
+              "title": "書架旁置物櫃（側角補充）",
+              "image": "maps/DA-004/DA-004-Z02_02.webp",
+              "hotspots": []
+            }
+          ]
+        },
+        {
+          "zoneId": "DA-004-Z03",
+          "zoneName": "書架下雙開門置物櫃",
+          "coverImage": "maps/DA-004/DA-004-Z03_cover.webp",
+          "hotspotBoards": [
+            {
+              "boardId": "z03-main",
+              "title": "書架下雙開門置物櫃（全景開門）",
+              "image": "maps/DA-004/DA-004-Z03_cover.webp",
+              "hotspots": []
+            }
+          ]
+        },
+        {
+          "zoneId": "DA-004-Z04",
+          "zoneName": "流理台及下方抽屜櫃子",
+          "coverImage": "maps/DA-004/DA-004-Z04_cover.webp",
+          "hotspotBoards": [
+            {
+              "boardId": "z04-main",
+              "title": "流理台正面照",
+              "image": "maps/DA-004/DA-004-Z04_cover.webp",
+              "hotspots": []
+            },
+            {
+              "boardId": "z04-alt",
+              "title": "流理台補充角度",
+              "image": "maps/DA-004/DA-004-Z04_02.webp",
+              "hotspots": []
+            }
+          ]
+        },
+        {
+          "zoneId": "DA-004-Z05",
+          "zoneName": "電視牆",
+          "coverImage": "maps/DA-004/DA-004-Z05_cover.webp",
+          "hotspotBoards": [
+            {
+              "boardId": "z05-main",
+              "title": "電視牆正面照",
+              "image": "maps/DA-004/DA-004-Z05_cover.webp",
+              "hotspots": []
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

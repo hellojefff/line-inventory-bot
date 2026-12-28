@@ -206,3 +206,94 @@ export interface VoidResponseData {
 export interface AmbiguousShortCodeData {
   candidates: LocationInfo[];
 }
+
+// ==================== v3.1 靜態儲位快照與視覺化導覽型別 ====================
+
+export interface SnapshotSpaceItem {
+  locId: string;
+  spaceName: string;
+}
+
+export interface SnapshotZoneItem {
+  zoneId: string;
+  zoneName: string;
+}
+
+export interface SnapshotBoxItem {
+  boxId: string;
+  boxName: string;
+  label: string;
+}
+
+export interface SnapshotShelfItem {
+  cellCode: string;
+  shortCode: string;
+  shelfName: string;
+  defaultItem: string;
+  displayTitle: string;
+}
+
+export interface LocationTreeSnapshot {
+  level?: 'all';
+  syncedAt: string;
+  sites: string[];
+  floorsBySite: Record<string, string[]>;
+  spacesBySiteFloor: Record<string, SnapshotSpaceItem[]>;
+  zonesByLoc: Record<string, SnapshotZoneItem[]>;
+  boxesByZone: Record<string, SnapshotBoxItem[]>;
+  shelvesByZoneBox: Record<string, SnapshotShelfItem[]>;
+  cells: LocationInfo[];
+}
+
+export interface FloorplanHotspot {
+  id: string;
+  label: string;
+  zoneIds: string[];
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export interface CellHotspot {
+  id?: string;
+  cellCode: string;
+  shortCode: string;
+  label: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export interface HotspotBoardConfig {
+  boardId: string;
+  title: string;
+  image: string;
+  hotspots: CellHotspot[];
+}
+
+export interface ZoneVisualConfig {
+  zoneId: string;
+  zoneName: string;
+  coverImage: string;
+  hotspotBoards: HotspotBoardConfig[];
+}
+
+export interface ReferenceImageItem {
+  title: string;
+  image: string;
+}
+
+export interface SpaceVisualConfig {
+  spaceName: string;
+  floorplanImage?: string;
+  floorplanHotspots?: FloorplanHotspot[];
+  referenceImages?: ReferenceImageItem[];
+  zones: ZoneVisualConfig[];
+}
+
+export interface LocationVisualMapConfig {
+  version: string;
+  spaces: Record<string, SpaceVisualConfig>;
+}

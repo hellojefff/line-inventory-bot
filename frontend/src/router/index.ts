@@ -3,6 +3,7 @@ import BindView from '@/views/BindView.vue';
 import LocationPickerView from '@/views/LocationPickerView.vue';
 import StocktakeView from '@/views/StocktakeView.vue';
 import InboundView from '@/views/InboundView.vue';
+import HotspotEditorView from '@/views/HotspotEditorView.vue';
 import { TOKEN_STORAGE_KEY } from '@/api/client';
 
 const router = createRouter({
@@ -35,6 +36,12 @@ const router = createRouter({
       name: 'inbound',
       component: InboundView,
       meta: { title: '零庫存雙照建檔' }
+    },
+    {
+      path: '/admin/hotspot-editor',
+      name: 'hotspot-editor',
+      component: HotspotEditorView,
+      meta: { title: '管理員熱區框選工具' }
     },
     {
       path: '/:pathMatch(.*)*',

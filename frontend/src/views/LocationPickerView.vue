@@ -1,18 +1,32 @@
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue';
+import { ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { callGasApi, ApiClientError } from '@/api/client';
+import { useAuthStore } from '@/stores/auth';
 import { useStocktakeStore } from '@/stores/stocktake';
+import { useLocationTreeStore } from '@/stores/locationTree';
+import { resolvePublicAssetUrl } from '@/utils/assetUrl';
+import visualMapRaw from '@/assets/location-visual-map.json';
+import FloorplanNav from '@/components/FloorplanNav.vue';
+import HotspotBoardViewer from '@/components/HotspotBoardViewer.vue';
+import ElevationGridFallback from '@/components/ElevationGridFallback.vue';
 import type {
   AmbiguousShortCodeData,
   LocationInfo,
-  LocationTreeItem,
-  LocationTreeLevel,
-  LocationTreeResponseData
+  LocationVisualMapConfig,
+  SpaceVisualConfig,
+  ZoneVisualConfig
 } from '@/types/api';
 
 const router = useRouter();
+const authStore = useAuthStore();
 const stocktakeStore = useStocktakeStore();
+const treeStore = useLocationTreeStore();
+
+const visualMap = visualMapRaw as LocationVisualMapConfig;
+const isAdminOrDev = computed(
+  () => authStore.user?.role === 'ADMIN' || import.meta.env.DEV
+);
 
 // 短碼快查
 const shortCodeInput = ref('');
@@ -20,35 +34,106 @@ const resolving = ref(false);
 const shortCodeError = ref('');
 const ambiguousCandidates = ref<LocationInfo[]>([]);
 
-// 五層階層選單狀態
-const loadingTree = ref(false);
-const treeError = ref('');
-const currentLevel = ref<LocationTreeLevel>('sites');
+// 步驟狀態（1~3 靜態秒開；4 平面圖＋大圖卡；5+6 合併熱區/模擬立面圖）
+type PickerStep = 'sites' | 'floors' | 'spaces' | 'zones' | 'cells';
+const step = ref<PickerStep>('sites');
 const selectedSite = ref('');
 const selectedFloor = ref('');
-const selectedLoc = ref<{ locId: string; label: string } | null>(null);
-const selectedZone = ref<{ zoneId: string; label: string } | null>(null);
-const selectedBox = ref<{ boxId: string; label: string } | null>(null);
-const items = ref<LocationTreeItem[]>([]);
+const selectedLoc = ref<{ locId: string; spaceName: string } | null>(null);
+const selectedZone = ref<{ zoneId: string; zoneName: string } | null>(null);
 
-const levelTitleMap: Record<LocationTreeLevel, string> = {
-  sites: '第 1 步：選擇據點',
-  floors: '第 2 步：選擇樓層',
-  spaces: '第 3 步：選擇空間',
-  zones: '第 4 步：選擇區域',
-  boxes: '第 5 步：選擇櫃位',
-  shelves: '第 6 步：選擇層格'
-};
+const showRefs = ref(false);
+const cellViewMode = ref<'hotspot' | 'grid'>('hotspot');
+const refBoardIdx = ref(0);
+const syncSuccessMsg = ref('');
+
+const sites = computed(() => treeStore.getSites());
+const floors = computed(() =>
+  selectedSite.value ? treeStore.getFloors(selectedSite.value) : []
+);
+const spaces = computed(() =>
+  selectedSite.value && selectedFloor.value
+    ? treeStore.getSpaces(selectedSite.value, selectedFloor.value)
+    : []
+);
+const zones = computed(() =>
+  selectedLoc.value ? treeStore.getZones(selectedLoc.value.locId) : []
+);
+
+const currentSpaceVisual = computed<SpaceVisualConfig | null>(() => {
+  if (!selectedLoc.value) return null;
+  return visualMap.spaces[selectedLoc.value.locId] || null;
+});
+
+const hasFloorplan = computed(
+  () =>
+    Boolean(currentSpaceVisual.value?.floorplanImage) &&
+    Boolean(currentSpaceVisual.value?.floorplanHotspots?.length)
+);
+
+const currentZoneVisual = computed<ZoneVisualConfig | null>(() => {
+  if (!selectedZone.value || !currentSpaceVisual.value) return null;
+  return (
+    currentSpaceVisual.value.zones.find((z) => z.zoneId === selectedZone.value?.zoneId) ||
+    null
+  );
+});
+
+const boardsWithHotspots = computed(() =>
+  (currentZoneVisual.value?.hotspotBoards || []).filter(
+    (b) => Array.isArray(b.hotspots) && b.hotspots.length > 0
+  )
+);
+
+const previewOnlyBoards = computed(
+  () => currentZoneVisual.value?.hotspotBoards || []
+);
+
+const activePreviewBoard = computed(
+  () => previewOnlyBoards.value[refBoardIdx.value] || null
+);
+
+const stepTitle = computed(() => {
+  if (step.value === 'sites') return '第 1 步：選擇據點';
+  if (step.value === 'floors') return '第 2 步：選擇樓層';
+  if (step.value === 'spaces') return '第 3 步：選擇空間';
+  if (step.value === 'zones') return `第 4 步：${selectedLoc.value?.spaceName || '選擇區域'}`;
+  return `第 5 步：${selectedZone.value?.zoneName || '選擇格位'}`;
+});
 
 const breadcrumb = computed(() => {
   const parts: string[] = [];
   if (selectedSite.value) parts.push(selectedSite.value);
   if (selectedFloor.value) parts.push(selectedFloor.value);
-  if (selectedLoc.value) parts.push(selectedLoc.value.label);
-  if (selectedZone.value) parts.push(selectedZone.value.label);
-  if (selectedBox.value) parts.push(selectedBox.value.label);
+  if (selectedLoc.value) parts.push(selectedLoc.value.spaceName);
+  if (selectedZone.value) parts.push(selectedZone.value.zoneName);
   return parts.join(' ＞ ');
 });
+
+function getZoneCoverImage(zoneId: string): string {
+  const z = currentSpaceVisual.value?.zones.find((item) => item.zoneId === zoneId);
+  return z?.coverImage ? resolvePublicAssetUrl(z.coverImage) : '';
+}
+
+function getZoneBoxCount(zoneId: string): number {
+  return treeStore.getBoxes(zoneId).length;
+}
+
+function getZoneHasHotspots(zoneId: string): boolean {
+  const z = currentSpaceVisual.value?.zones.find((item) => item.zoneId === zoneId);
+  return Boolean(z?.hotspotBoards.some((b) => b.hotspots && b.hotspots.length > 0));
+}
+
+async function handleManualSync() {
+  syncSuccessMsg.value = '';
+  const ok = await treeStore.syncFromServer();
+  if (ok) {
+    syncSuccessMsg.value = '✅ 已同步最新儲位資料！';
+    window.setTimeout(() => {
+      syncSuccessMsg.value = '';
+    }, 3500);
+  }
+}
 
 async function handleShortCodeLookup() {
   const code = shortCodeInput.value.trim();
@@ -83,108 +168,63 @@ async function pickResolvedLocation(loc: LocationInfo) {
   await router.push({ path: '/stocktake', query: { cell: loc.cellCode } });
 }
 
-async function loadLevel(level: LocationTreeLevel, payload: Record<string, unknown>) {
-  loadingTree.value = true;
-  treeError.value = '';
-  try {
-    const res = await callGasApi<LocationTreeResponseData>('loc.tree', {
-      level,
-      ...payload
-    });
-    currentLevel.value = level;
-    items.value = res.data.items || [];
-  } catch (err) {
-    treeError.value =
-      err instanceof ApiClientError ? err.message : '載入儲位清單失敗，請稍後重試。';
-  } finally {
-    loadingTree.value = false;
-  }
+function selectSite(siteName: string) {
+  selectedSite.value = siteName;
+  selectedFloor.value = '';
+  selectedLoc.value = null;
+  selectedZone.value = null;
+  step.value = 'floors';
 }
 
-async function selectItem(item: LocationTreeItem) {
-  if (currentLevel.value === 'sites') {
-    selectedSite.value = item.value;
-    selectedFloor.value = '';
-    selectedLoc.value = null;
-    selectedZone.value = null;
-    selectedBox.value = null;
-    await loadLevel('floors', { siteName: item.value });
-    return;
-  }
-  if (currentLevel.value === 'floors') {
-    selectedFloor.value = item.value;
-    selectedLoc.value = null;
-    selectedZone.value = null;
-    selectedBox.value = null;
-    await loadLevel('spaces', { siteName: selectedSite.value, floorName: item.value });
-    return;
-  }
-  if (currentLevel.value === 'spaces') {
-    const locId = item.locId || item.value;
-    selectedLoc.value = { locId, label: item.spaceName || item.label };
-    selectedZone.value = null;
-    selectedBox.value = null;
-    await loadLevel('zones', { locId });
-    return;
-  }
-  if (currentLevel.value === 'zones') {
-    const zoneId = item.zoneId || item.value;
-    selectedZone.value = { zoneId, label: item.zoneName || item.label };
-    selectedBox.value = null;
-    await loadLevel('boxes', { zoneId });
-    return;
-  }
-  if (currentLevel.value === 'boxes') {
-    const boxId = item.boxId || item.value;
-    selectedBox.value = { boxId, label: item.label };
-    await loadLevel('shelves', { zoneId: selectedZone.value?.zoneId || '', boxId });
-    return;
-  }
-  if (currentLevel.value === 'shelves') {
-    const cellCode = item.cellCode || item.value;
-    await router.push({ path: '/stocktake', query: { cell: cellCode } });
-  }
+function selectFloor(floorName: string) {
+  selectedFloor.value = floorName;
+  selectedLoc.value = null;
+  selectedZone.value = null;
+  step.value = 'spaces';
 }
 
-async function goBack() {
-  if (currentLevel.value === 'shelves') {
-    selectedBox.value = null;
-    await loadLevel('boxes', { zoneId: selectedZone.value?.zoneId || '' });
-  } else if (currentLevel.value === 'boxes') {
+function selectSpace(locId: string, spaceName: string) {
+  selectedLoc.value = { locId, spaceName };
+  selectedZone.value = null;
+  showRefs.value = false;
+  step.value = 'zones';
+}
+
+function selectZone(zoneId: string) {
+  const matched = zones.value.find((z) => z.zoneId === zoneId);
+  const visual = currentSpaceVisual.value?.zones.find((z) => z.zoneId === zoneId);
+  selectedZone.value = {
+    zoneId,
+    zoneName: matched?.zoneName || visual?.zoneName || zoneId
+  };
+  refBoardIdx.value = 0;
+  cellViewMode.value = getZoneHasHotspots(zoneId) ? 'hotspot' : 'grid';
+  step.value = 'cells';
+}
+
+async function selectCell(cellCode: string) {
+  const localCell = treeStore.findCell(cellCode);
+  if (localCell) {
+    stocktakeStore.setLocation(localCell);
+  }
+  await router.push({ path: '/stocktake', query: { cell: cellCode } });
+}
+
+function goBack() {
+  if (step.value === 'cells') {
     selectedZone.value = null;
-    await loadLevel('zones', { locId: selectedLoc.value?.locId || '' });
-  } else if (currentLevel.value === 'zones') {
+    step.value = 'zones';
+  } else if (step.value === 'zones') {
     selectedLoc.value = null;
-    await loadLevel('spaces', { siteName: selectedSite.value, floorName: selectedFloor.value });
-  } else if (currentLevel.value === 'spaces') {
+    step.value = 'spaces';
+  } else if (step.value === 'spaces') {
     selectedFloor.value = '';
-    await loadLevel('floors', { siteName: selectedSite.value });
-  } else if (currentLevel.value === 'floors') {
+    step.value = 'floors';
+  } else if (step.value === 'floors') {
     selectedSite.value = '';
-    await loadLevel('sites', {});
+    step.value = 'sites';
   }
 }
-
-async function retryCurrentLevel() {
-  if (currentLevel.value === 'sites') await loadLevel('sites', {});
-  else if (currentLevel.value === 'floors') await loadLevel('floors', { siteName: selectedSite.value });
-  else if (currentLevel.value === 'spaces') {
-    await loadLevel('spaces', { siteName: selectedSite.value, floorName: selectedFloor.value });
-  } else if (currentLevel.value === 'zones') {
-    await loadLevel('zones', { locId: selectedLoc.value?.locId || '' });
-  } else if (currentLevel.value === 'boxes') {
-    await loadLevel('boxes', { zoneId: selectedZone.value?.zoneId || '' });
-  } else if (currentLevel.value === 'shelves') {
-    await loadLevel('shelves', {
-      zoneId: selectedZone.value?.zoneId || '',
-      boxId: selectedBox.value?.boxId || ''
-    });
-  }
-}
-
-onMounted(() => {
-  void loadLevel('sites', {});
-});
 </script>
 
 <template>
@@ -193,7 +233,7 @@ onMounted(() => {
     <section class="card">
       <h1 class="page-title">⚡ 輸入層板短碼快查</h1>
       <p class="page-desc">
-        可直接用手機相機掃描書架 QR Code 直達；或在此輸入短碼（例如 <strong class="mono">B3-S1</strong>）。
+        可直接用手機相機掃描書架 QR Code 直達；或輸入短碼（例如 <strong class="mono">B3-S1</strong>）。
       </p>
 
       <form class="short-form" @submit.prevent="handleShortCodeLookup">
@@ -239,17 +279,38 @@ onMounted(() => {
       </div>
     </section>
 
-    <!-- 備用五層階層選單 -->
+    <!-- 靜態優先儲位導覽卡片 -->
     <section class="card">
-      <div class="tree-header">
-        <h2 class="section-title">{{ levelTitleMap[currentLevel] }}</h2>
-        <button
-          v-if="currentLevel !== 'sites'"
-          type="button"
-          class="btn btn-outline back-btn"
-          :disabled="loadingTree"
-          @click="goBack"
-        >
+      <div class="sync-header">
+        <div>
+          <h2 class="section-title mb-0">{{ stepTitle }}</h2>
+          <div class="sync-meta">上次同步：{{ treeStore.lastSyncedLabel }}</div>
+        </div>
+        <div class="sync-actions">
+          <button
+            type="button"
+            class="btn btn-outline-green sync-btn"
+            :disabled="treeStore.syncing"
+            @click="handleManualSync"
+          >
+            {{ treeStore.syncing ? '同步中...' : '🔄 同步儲位' }}
+          </button>
+          <button
+            v-if="isAdminOrDev"
+            type="button"
+            class="btn btn-outline-blue editor-btn"
+            @click="router.push('/admin/hotspot-editor')"
+          >
+            🛠️ 熱區編輯
+          </button>
+        </div>
+      </div>
+
+      <div v-if="syncSuccessMsg" class="alert alert-success">{{ syncSuccessMsg }}</div>
+      <div v-if="treeStore.syncError" class="alert alert-error">{{ treeStore.syncError }}</div>
+
+      <div v-if="step !== 'sites'" class="nav-row">
+        <button type="button" class="btn btn-outline back-btn" @click="goBack">
           ↩️ 返回上一層
         </button>
       </div>
@@ -258,39 +319,205 @@ onMounted(() => {
         {{ breadcrumb }}
       </div>
 
-      <div v-if="treeError" class="alert alert-error">
-        {{ treeError }}
+      <!-- 第 1 步：據點（秒開） -->
+      <div v-if="step === 'sites'" class="btn-stack">
         <button
-          type="button"
-          class="btn btn-outline btn-block retry-btn"
-          @click="retryCurrentLevel"
-        >
-          重新載入
-        </button>
-      </div>
-
-      <div v-if="loadingTree" class="loading-box">⏳ 正在載入儲位清單...</div>
-
-      <div v-else-if="items.length === 0 && !treeError" class="alert alert-warn">
-        此層級目前尚未設定子儲位資料，請返回上一層選擇其他區域。
-      </div>
-
-      <div v-else class="btn-stack">
-        <button
-          v-for="item in items"
-          :key="item.value"
+          v-for="s in sites"
+          :key="s"
           type="button"
           class="loc-option"
-          @click="selectItem(item)"
+          @click="selectSite(s)"
         >
-          <div class="loc-option-title">{{ item.label }}</div>
-          <div v-if="item.defaultItem" class="loc-option-sub">
-            常態物資：{{ item.defaultItem }}
-          </div>
-          <div v-if="item.cellCode" class="loc-option-code mono">
-            {{ item.cellCode }}
+          <div class="loc-option-title">🏛️ {{ s }}</div>
+        </button>
+      </div>
+
+      <!-- 第 2 步：樓層（秒開） -->
+      <div v-else-if="step === 'floors'" class="btn-stack">
+        <div v-if="floors.length === 0" class="alert alert-warn">
+          此據點尚無樓層設定，請按右上角「🔄 同步儲位」或返回上一層。
+        </div>
+        <button
+          v-for="f in floors"
+          :key="f"
+          type="button"
+          class="loc-option"
+          @click="selectFloor(f)"
+        >
+          <div class="loc-option-title">🏢 {{ f }}</div>
+        </button>
+      </div>
+
+      <!-- 第 3 步：空間（秒開） -->
+      <div v-else-if="step === 'spaces'" class="btn-stack">
+        <div v-if="spaces.length === 0" class="alert alert-warn">
+          此樓層尚無空間設定。
+        </div>
+        <button
+          v-for="sp in spaces"
+          :key="sp.locId"
+          type="button"
+          class="loc-option"
+          @click="selectSpace(sp.locId, sp.spaceName)"
+        >
+          <div class="loc-option-title">{{ sp.spaceName }}</div>
+          <div class="loc-option-sub">
+            <span class="mono">{{ sp.locId }}</span>
+            <span v-if="visualMap.spaces[sp.locId]" class="visual-tag">
+              🗺️ 含實景視覺導覽
+            </span>
           </div>
         </button>
+      </div>
+
+      <!-- 第 4 步：平面熱區導覽 ＋ 大張實景區域卡片 -->
+      <div v-else-if="step === 'zones'">
+        <div v-if="zones.length === 0" class="alert alert-warn">
+          此空間目前尚未在 SUB_ZONE_DETAIL 建立分區與櫃位配置。
+        </div>
+
+        <template v-else>
+          <div v-if="hasFloorplan && currentSpaceVisual" class="fp-section">
+            <h3 class="sub-heading">🗺️ 空間平面熱區導覽</h3>
+            <FloorplanNav
+              :space-name="selectedLoc?.spaceName || ''"
+              :floorplan-image="currentSpaceVisual.floorplanImage!"
+              :hotspots="currentSpaceVisual.floorplanHotspots!"
+              :zone-visuals="currentSpaceVisual.zones"
+              @select-zone="selectZone"
+            />
+          </div>
+
+          <h3 class="sub-heading">📷 選擇區域（大圖點選）</h3>
+          <div class="zone-grid">
+            <button
+              v-for="z in zones"
+              :key="z.zoneId"
+              type="button"
+              class="zone-card"
+              @click="selectZone(z.zoneId)"
+            >
+              <img
+                v-if="getZoneCoverImage(z.zoneId)"
+                :src="getZoneCoverImage(z.zoneId)"
+                :alt="z.zoneName"
+                class="zone-cover"
+              />
+              <div v-else class="zone-cover zone-cover-empty">
+                🗄️
+              </div>
+              <div class="zone-card-body">
+                <div class="zone-card-title">{{ z.zoneName }}</div>
+                <div class="zone-card-meta">
+                  <span class="mono">{{ z.zoneId }}</span>
+                  <span>｜ {{ getZoneBoxCount(z.zoneId) }} 櫃</span>
+                  <span v-if="getZoneHasHotspots(z.zoneId)" class="badge badge-green">
+                    可點圖選格
+                  </span>
+                </div>
+              </div>
+            </button>
+          </div>
+
+          <!-- 參考全景照片（可展開） -->
+          <div
+            v-if="currentSpaceVisual?.referenceImages?.length"
+            class="ref-section"
+          >
+            <button
+              type="button"
+              class="btn btn-outline btn-block"
+              @click="showRefs = !showRefs"
+            >
+              {{ showRefs ? '▲ 收合參考全景照' : '📷 展開空間參考全景照（6 張）' }}
+            </button>
+            <div v-if="showRefs" class="ref-grid">
+              <a
+                v-for="rf in currentSpaceVisual.referenceImages"
+                :key="rf.image"
+                :href="resolvePublicAssetUrl(rf.image)"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="ref-item"
+              >
+                <img
+                  :src="resolvePublicAssetUrl(rf.image)"
+                  :alt="rf.title"
+                  class="ref-img"
+                />
+                <div class="ref-caption">{{ rf.title }}</div>
+              </a>
+            </div>
+          </div>
+        </template>
+      </div>
+
+      <!-- 第 5＋6 步合併：實景正面熱區（模式 A）＋ 立面模擬格位圖（模式 B） -->
+      <div v-else-if="step === 'cells' && selectedZone">
+        <!-- 有已標記的熱區框時，提供模式 A / 模式 B 切換 -->
+        <div v-if="boardsWithHotspots.length > 0" class="btn-row mode-switch">
+          <button
+            type="button"
+            class="btn flex-1"
+            :class="cellViewMode === 'hotspot' ? 'btn-dark-green' : 'btn-outline'"
+            @click="cellViewMode = 'hotspot'"
+          >
+            📷 實景熱區點選
+          </button>
+          <button
+            type="button"
+            class="btn flex-1"
+            :class="cellViewMode === 'grid' ? 'btn-dark-green' : 'btn-outline'"
+            @click="cellViewMode = 'grid'"
+          >
+            📊 立面模擬格位圖
+          </button>
+        </div>
+
+        <!-- 模式 A：實景照片＋百分比熱區 -->
+        <HotspotBoardViewer
+          v-if="boardsWithHotspots.length > 0 && cellViewMode === 'hotspot'"
+          :boards="boardsWithHotspots"
+          @select-cell="selectCell"
+        />
+
+        <!-- 模式 B：降級立面模擬格位圖（若尚無熱區但有正面照，先顯示參考照供對照） -->
+        <template v-else>
+          <div v-if="boardsWithHotspots.length === 0 && previewOnlyBoards.length > 0" class="ref-board-box">
+            <div class="alert alert-info">
+              目前尚未在此區域正面照拉框設定熱區，先為您顯示<strong>實景參考照</strong>與<strong>立面模擬格位圖</strong>。
+              <span v-if="isAdminOrDev">
+                （可前往「🛠️ 熱區編輯」框選格位）
+              </span>
+            </div>
+
+            <div v-if="previewOnlyBoards.length > 1" class="btn-row board-tabs">
+              <button
+                v-for="(b, idx) in previewOnlyBoards"
+                :key="b.boardId"
+                type="button"
+                class="btn flex-1"
+                :class="idx === refBoardIdx ? 'btn-dark-green' : 'btn-outline'"
+                @click="refBoardIdx = idx"
+              >
+                {{ b.title }}
+              </button>
+            </div>
+
+            <img
+              v-if="activePreviewBoard"
+              :src="resolvePublicAssetUrl(activePreviewBoard.image)"
+              :alt="activePreviewBoard.title"
+              class="ref-board-img"
+            />
+          </div>
+
+          <h3 class="sub-heading">📊 立面模擬格位圖（點擊直接盤點）</h3>
+          <ElevationGridFallback
+            :zone-id="selectedZone.zoneId"
+            @select-cell="selectCell"
+          />
+        </template>
       </div>
     </section>
   </div>
@@ -308,17 +535,40 @@ onMounted(() => {
   min-width: 92px;
 }
 
-.tree-header {
+.sync-header {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
-.tree-header .section-title {
-  margin-bottom: 0;
+.mb-0 {
+  margin-bottom: 2px;
+}
+
+.sync-meta {
+  font-size: 14px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.sync-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sync-btn,
+.editor-btn {
+  min-height: 48px;
+  padding: 8px 12px;
+  font-size: 15px;
+}
+
+.nav-row {
+  margin-bottom: 10px;
 }
 
 .back-btn {
@@ -334,17 +584,18 @@ onMounted(() => {
   border-radius: var(--radius-sm);
   font-size: 16px;
   font-weight: 700;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
 
-.loading-box {
-  padding: 20px;
-  text-align: center;
-  font-size: 17px;
-  font-weight: 600;
-  color: var(--info);
-  background: var(--info-soft);
-  border-radius: var(--radius-sm);
+.sub-heading {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text);
+  margin: 14px 0 10px;
+}
+
+.fp-section {
+  margin-bottom: 18px;
 }
 
 .loc-option {
@@ -384,6 +635,19 @@ onMounted(() => {
 .loc-option-sub {
   font-size: 15px;
   color: var(--text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.visual-tag {
+  background: #dcfce7;
+  color: var(--primary);
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
 }
 
 .loc-option-code {
@@ -391,7 +655,119 @@ onMounted(() => {
   color: #64748b;
 }
 
-.retry-btn {
-  margin-top: 10px;
+.zone-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.zone-card {
+  width: 100%;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--surface);
+  text-align: left;
+  cursor: pointer;
+  padding: 0;
+}
+
+.zone-card:hover,
+.zone-card:focus-visible {
+  border-color: var(--primary-bright);
+}
+
+.zone-cover {
+  display: block;
+  width: 100%;
+  height: 190px;
+  object-fit: cover;
+  background: #e2e8f0;
+}
+
+.zone-cover-empty {
+  height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+}
+
+.zone-card-body {
+  padding: 12px 14px;
+}
+
+.zone-card-title {
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.zone-card-meta {
+  margin-top: 4px;
+  font-size: 15px;
+  color: var(--text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.ref-section {
+  margin-top: 16px;
+}
+
+.ref-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.ref-item {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  text-decoration: none;
+  color: var(--text);
+  background: var(--surface);
+}
+
+.ref-img {
+  display: block;
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+}
+
+.ref-caption {
+  padding: 6px 8px;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.mode-switch {
+  margin-bottom: 12px;
+}
+
+.flex-1 {
+  flex: 1;
+}
+
+.ref-board-box {
+  margin-bottom: 14px;
+}
+
+.board-tabs {
+  margin-bottom: 10px;
+}
+
+.ref-board-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid #cbd5e1;
 }
 </style>

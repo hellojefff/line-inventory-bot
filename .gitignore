@@ -4,3 +4,6 @@ frontend/dist/
 .env
 .env.local
 .env.*.local
+
+# 本機原始照片暫存（DNG/JPG 原圖數百 MB，僅保留轉檔後的 WebP）
+maps-raw/

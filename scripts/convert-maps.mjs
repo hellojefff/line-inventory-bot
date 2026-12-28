@@ -1,0 +1,145 @@
+/**
+ * 批次將 maps-raw/DA-004/小教室/ 內之 .DNG / .JPG / .JPEG / .PNG 圖片轉為輕量 WebP，
+ * 輸出至 frontend/public/maps/DA-004/。
+ * 用法：node scripts/convert-maps.mjs
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const sharp = require('../frontend/node_modules/sharp');
+
+const SRC_ROOT = path.resolve('maps-raw/DA-004/小教室');
+const OUT_DIR = path.resolve('frontend/public/maps/DA-004');
+const MAX_WIDTH = 1200;
+
+function sha256File(filePath) {
+  const hash = crypto.createHash('sha256');
+  hash.update(fs.readFileSync(filePath));
+  return hash.digest('hex');
+}
+
+/**
+ * 備援：若 sharp 直接解析 DNG 異常，從 DNG 內嵌 JPEG 預覽中擷取最大一張
+ */
+function extractLargestEmbeddedJpeg(filePath) {
+  const buf = fs.readFileSync(filePath);
+  const candidates = [];
+  for (let i = 0; i < buf.length - 3; i++) {
+    if (
+      buf[i] === 0xff &&
+      buf[i + 1] === 0xd8 &&
+      buf[i + 2] === 0xff &&
+      (buf[i + 3] === 0xe0 || buf[i + 3] === 0xe1 || buf[i + 3] === 0xdb || buf[i + 3] === 0xc0)
+    ) {
+      let end = -1;
+      for (let j = i + 4; j < Math.min(buf.length - 1, i + 10 * 1024 * 1024); j++) {
+        if (buf[j] === 0xff && buf[j + 1] === 0xd9) {
+          end = j + 2;
+          break;
+        }
+      }
+      if (end > i + 20000) {
+        candidates.push({ start: i, size: end - i });
+        i = end;
+      }
+    }
+  }
+  if (candidates.length === 0) return null;
+  candidates.sort((a, b) => b.size - a.size);
+  const best = candidates[0];
+  return buf.subarray(best.start, best.start + best.size);
+}
+
+async function convertOne(srcRel, outName, options = {}) {
+  const srcPath = path.join(SRC_ROOT, srcRel);
+  if (!fs.existsSync(srcPath)) {
+    console.warn(`[SKIP] 找不到來源檔案：${srcRel}`);
+    return null;
+  }
+  const outPath = path.join(OUT_DIR, outName);
+  const webpOpts = options.nearLossless
+    ? { quality: 92, nearLossless: true }
+    : { quality: options.quality ?? 75 };
+
+  let info;
+  try {
+    info = await sharp(srcPath)
+      .rotate()
+      .resize({ width: MAX_WIDTH, withoutEnlargement: true })
+      .webp(webpOpts)
+      .toFile(outPath);
+  } catch (err) {
+    if (path.extname(srcPath).toLowerCase() === '.dng') {
+      const embedded = extractLargestEmbeddedJpeg(srcPath);
+      if (!embedded) throw err;
+      console.warn(`[FALLBACK] ${srcRel} 改用內嵌 JPEG 預覽`);
+      info = await sharp(embedded)
+        .rotate()
+        .resize({ width: MAX_WIDTH, withoutEnlargement: true })
+        .webp(webpOpts)
+        .toFile(outPath);
+    } else {
+      throw err;
+    }
+  }
+
+  const stat = fs.statSync(outPath);
+  const kb = (stat.size / 1024).toFixed(1);
+  console.log(`[OK] ${srcRel} -> ${outName} (${info.width}x${info.height}, ${kb} KB)`);
+  return { outName, width: info.width, height: info.height, bytes: stat.size };
+}
+
+async function main() {
+  fs.mkdirSync(OUT_DIR, { recursive: true });
+
+  const tasks = [
+    { src: '小教室室內圖.png', out: 'floorplan.webp', nearLossless: true },
+    { src: '書架藏書區/IMG_0963.DNG', out: 'DA-004-Z01_cover.webp' },
+    { src: '書架旁置物櫃/IMG_0972.DNG', out: 'DA-004-Z02_cover.webp' },
+    { src: '書架旁置物櫃/638937595174977538.jpg', out: 'DA-004-Z02_02.webp' },
+    { src: '書架旁置物櫃/638937595174977538(1).jpg', out: 'DA-004-Z02_03.webp' },
+    { src: '書架下雙開門置物櫃/PANORAMA_Z01_Z03_OPEN.jpeg', out: 'DA-004-Z03_cover.webp' },
+    { src: '流理台及下方抽屜櫃子/IMG_0970.DNG', out: 'DA-004-Z04_cover.webp' },
+    { src: '流理台及下方抽屜櫃子/638952753171005720.jpg', out: 'DA-004-Z04_02.webp' },
+    { src: '電視牆/IMG_9967.DNG', out: 'DA-004-Z05_cover.webp' },
+    { src: '小教室參考瀏覽/IMG_0962.DNG', out: 'ref_01_IMG_0962.webp' },
+    { src: '小教室參考瀏覽/IMG_0965.DNG', out: 'ref_02_IMG_0965.webp' },
+    { src: '小教室參考瀏覽/IMG_0966.DNG', out: 'ref_03_IMG_0966.webp' },
+    { src: '小教室參考瀏覽/IMG_0967.DNG', out: 'ref_04_IMG_0967.webp' },
+    { src: '小教室參考瀏覽/IMG_0968.DNG', out: 'ref_05_IMG_0968.webp' },
+    { src: '小教室參考瀏覽/IMG_0969.DNG', out: 'ref_06_IMG_0969.webp' }
+  ];
+
+  const seenHashes = new Set();
+  let totalBytes = 0;
+  let count = 0;
+
+  for (const t of tasks) {
+    const full = path.join(SRC_ROOT, t.src);
+    if (!fs.existsSync(full)) {
+      console.warn(`[SKIP] 找不到 ${t.src}`);
+      continue;
+    }
+    const h = sha256File(full);
+    if (seenHashes.has(h)) {
+      console.log(`[DEDUP] 略過完全重複檔案：${t.src}`);
+      continue;
+    }
+    seenHashes.add(h);
+    const res = await convertOne(t.src, t.out, { nearLossless: t.nearLossless, quality: 75 });
+    if (res) {
+      totalBytes += res.bytes;
+      count++;
+    }
+  }
+
+  console.log(`\n完成：共轉檔 ${count} 張 WebP，總大小 ${(totalBytes / 1024 / 1024).toFixed(2)} MB`);
+}
+
+main().catch((err) => {
+  console.error('轉檔失敗：', err);
+  process.exit(1);
+});

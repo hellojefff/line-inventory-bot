@@ -329,6 +329,93 @@ function getLocationTree(payload) {
   return withSpreadsheet(ss => {
     const index = buildLocationIndex_(ss);
 
+    if (level === 'all') {
+      const sitesSet = new Set();
+      const floorsBySiteMap = {};
+      const spacesBySiteFloor = {};
+      const zonesByLocMap = {};
+      const boxesByZoneMap = {};
+      const shelvesByZoneBox = {};
+
+      Object.keys(index.locMap).forEach(lid => {
+        const info = index.locMap[lid];
+        const sName = info.siteName || '';
+        const fName = info.floorName || '';
+        if (sName) {
+          sitesSet.add(sName);
+          if (!floorsBySiteMap[sName]) floorsBySiteMap[sName] = new Set();
+          if (fName) floorsBySiteMap[sName].add(fName);
+        }
+        const sfKey = `${sName}||${fName}`;
+        if (!spacesBySiteFloor[sfKey]) spacesBySiteFloor[sfKey] = [];
+        spacesBySiteFloor[sfKey].push({
+          locId: info.locId,
+          spaceName: info.spaceName || info.locId
+        });
+      });
+
+      const floorsBySite = {};
+      Object.keys(floorsBySiteMap).forEach(s => {
+        floorsBySite[s] = Array.from(floorsBySiteMap[s]);
+      });
+
+      index.cells.forEach(c => {
+        if (c.locId && c.zoneId) {
+          if (!zonesByLocMap[c.locId]) zonesByLocMap[c.locId] = {};
+          if (!zonesByLocMap[c.locId][c.zoneId]) {
+            zonesByLocMap[c.locId][c.zoneId] = {
+              zoneId: c.zoneId,
+              zoneName: c.zoneName || c.zoneId
+            };
+          }
+        }
+        if (c.zoneId && c.boxId) {
+          if (!boxesByZoneMap[c.zoneId]) boxesByZoneMap[c.zoneId] = {};
+          if (!boxesByZoneMap[c.zoneId][c.boxId]) {
+            const label = c.boxName && c.boxName !== c.boxId ? `${c.boxId}-${c.boxName}` : c.boxId;
+            boxesByZoneMap[c.zoneId][c.boxId] = {
+              boxId: c.boxId,
+              boxName: c.boxName || c.boxId,
+              label: label
+            };
+          }
+        }
+        if (c.zoneId && c.boxId) {
+          const zbKey = `${c.zoneId}||${c.boxId.toUpperCase()}`;
+          if (!shelvesByZoneBox[zbKey]) shelvesByZoneBox[zbKey] = [];
+          shelvesByZoneBox[zbKey].push({
+            cellCode: c.cellCode,
+            shortCode: c.shortCode,
+            shelfName: c.shelfName,
+            defaultItem: c.defaultItem,
+            displayTitle: c.displayTitle
+          });
+        }
+      });
+
+      const zonesByLoc = {};
+      Object.keys(zonesByLocMap).forEach(lid => {
+        zonesByLoc[lid] = Object.values(zonesByLocMap[lid]);
+      });
+
+      const boxesByZone = {};
+      Object.keys(boxesByZoneMap).forEach(zid => {
+        boxesByZone[zid] = Object.values(boxesByZoneMap[zid]);
+      });
+
+      return {
+        level: 'all',
+        syncedAt: Utilities.formatDate(new Date(), 'GMT+8', "yyyy-MM-dd'T'HH:mm:ss'+08:00'"),
+        sites: Array.from(sitesSet),
+        floorsBySite: floorsBySite,
+        spacesBySiteFloor: spacesBySiteFloor,
+        zonesByLoc: zonesByLoc,
+        boxesByZone: boxesByZone,
+        shelvesByZoneBox: shelvesByZoneBox,
+        cells: index.cells
+      };
+    }
+
     if (level === 'sites') {
       const seen = new Set();
       Object.keys(index.locMap).forEach(lid => {
