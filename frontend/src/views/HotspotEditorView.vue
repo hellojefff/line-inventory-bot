@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useLocationTreeStore } from '@/stores/locationTree';
+import { useVisualMapStore } from '@/stores/visualMap';
 import { resolvePublicAssetUrl } from '@/utils/assetUrl';
-import visualMapRaw from '@/assets/location-visual-map.json';
 import type {
   CellHotspot,
   FloorplanHotspot,
@@ -17,15 +17,38 @@ import type {
 const router = useRouter();
 const authStore = useAuthStore();
 const treeStore = useLocationTreeStore();
+const visualMapStore = useVisualMapStore();
 
 const canAccess = computed(
   () => authStore.user?.role === 'ADMIN' || import.meta.env.DEV
 );
 
-// 可編輯之深拷貝設定資料
+// 可編輯之深拷貝設定資料（優先載入本機草稿，否則載入打包正式版）
 const mapData = ref<LocationVisualMapConfig>(
-  JSON.parse(JSON.stringify(visualMapRaw)) as LocationVisualMapConfig
+  JSON.parse(JSON.stringify(visualMapStore.visualMap)) as LocationVisualMapConfig
 );
+
+let suppressAutoSave = false;
+watch(
+  mapData,
+  (val) => {
+    if (suppressAutoSave) return;
+    visualMapStore.saveDraft(val);
+  },
+  { deep: true }
+);
+
+function resetToBundled() {
+  suppressAutoSave = true;
+  visualMapStore.clearDraft();
+  mapData.value = visualMapStore.getBundledCopy();
+  selectedHotspotIndex.value = null;
+  onSpaceChange();
+  window.setTimeout(() => {
+    suppressAutoSave = false;
+  }, 0);
+  showToast('info', '已還原為線上正式版熱區設定。');
+}
 
 type EditorMode = 'zoneBoard' | 'floorplan';
 const mode = ref<EditorMode>('zoneBoard');
@@ -466,6 +489,15 @@ function onImportJsonFile(event: Event) {
           {{ toastMsg }}
         </div>
 
+        <div class="alert" :class="visualMapStore.hasDraft ? 'alert-warn' : 'alert-info'">
+          <span v-if="visualMapStore.hasDraft">
+            💾 已自動暫存<strong>本機草稿預覽</strong>，點「↩️ 返回導覽」即可立即實測剛拉好的框；若要發布給所有志工，請點「⬇️ 下載 JSON」覆蓋至專案後重新部署。
+          </span>
+          <span v-else>
+            目前顯示線上正式版（版本 <code class="mono">{{ visualMapStore.bundledVersion }}</code>）。開始拉框後會自動暫存至本機瀏覽器，返回「選擇格位」即可立刻測試。
+          </span>
+        </div>
+
         <!-- 編輯模式切換 -->
         <div class="btn-row mb-12">
           <button
@@ -579,6 +611,14 @@ function onImportJsonFile(event: Event) {
               @change="onImportJsonFile"
             />
           </label>
+          <button
+            v-if="visualMapStore.hasDraft"
+            type="button"
+            class="btn btn-outline"
+            @click="resetToBundled"
+          >
+            🔄 還原為線上正式版
+          </button>
         </div>
       </section>
 

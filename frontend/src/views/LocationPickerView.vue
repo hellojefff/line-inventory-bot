@@ -5,15 +5,14 @@ import { callGasApi, ApiClientError } from '@/api/client';
 import { useAuthStore } from '@/stores/auth';
 import { useStocktakeStore } from '@/stores/stocktake';
 import { useLocationTreeStore } from '@/stores/locationTree';
+import { useVisualMapStore } from '@/stores/visualMap';
 import { resolvePublicAssetUrl } from '@/utils/assetUrl';
-import visualMapRaw from '@/assets/location-visual-map.json';
 import FloorplanNav from '@/components/FloorplanNav.vue';
 import HotspotBoardViewer from '@/components/HotspotBoardViewer.vue';
 import ElevationGridFallback from '@/components/ElevationGridFallback.vue';
 import type {
   AmbiguousShortCodeData,
   LocationInfo,
-  LocationVisualMapConfig,
   SpaceVisualConfig,
   ZoneVisualConfig
 } from '@/types/api';
@@ -22,8 +21,9 @@ const router = useRouter();
 const authStore = useAuthStore();
 const stocktakeStore = useStocktakeStore();
 const treeStore = useLocationTreeStore();
+const visualMapStore = useVisualMapStore();
 
-const visualMap = visualMapRaw as LocationVisualMapConfig;
+const visualMap = computed(() => visualMapStore.visualMap);
 const isAdminOrDev = computed(
   () => authStore.user?.role === 'ADMIN' || import.meta.env.DEV
 );
@@ -62,7 +62,7 @@ const zones = computed(() =>
 
 const currentSpaceVisual = computed<SpaceVisualConfig | null>(() => {
   if (!selectedLoc.value) return null;
-  return visualMap.spaces[selectedLoc.value.locId] || null;
+  return visualMap.value.spaces[selectedLoc.value.locId] || null;
 });
 
 const hasFloorplan = computed(

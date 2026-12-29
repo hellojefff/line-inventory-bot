@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-29",
+  "version": "2026-12-30",
   "spaces": {
     "DA-004": {
       "spaceName": "小教室",
@@ -8,8 +8,10 @@
         {
           "id": "fp-z04",
           "label": "流理台及下方抽屜櫃子",
-          "zoneIds": ["DA-004-Z04"],
-          "x": 3.0,
+          "zoneIds": [
+            "DA-004-Z04"
+          ],
+          "x": 3,
           "y": 2.4,
           "w": 93.2,
           "h": 11.4
@@ -17,7 +19,10 @@
         {
           "id": "fp-z01-z03",
           "label": "書架藏書區／下櫃",
-          "zoneIds": ["DA-004-Z01", "DA-004-Z03"],
+          "zoneIds": [
+            "DA-004-Z01",
+            "DA-004-Z03"
+          ],
           "x": 81.5,
           "y": 14.8,
           "w": 15.6,
@@ -26,29 +31,51 @@
         {
           "id": "fp-z02",
           "label": "書架旁置物櫃",
-          "zoneIds": ["DA-004-Z02"],
+          "zoneIds": [
+            "DA-004-Z02"
+          ],
           "x": 81.5,
           "y": 72.8,
           "w": 15.6,
-          "h": 21.0
+          "h": 21
         },
         {
           "id": "fp-z05",
           "label": "電視牆",
-          "zoneIds": ["DA-004-Z05"],
+          "zoneIds": [
+            "DA-004-Z05"
+          ],
           "x": 31.5,
           "y": 86.2,
-          "w": 43.0,
+          "w": 43,
           "h": 9.8
         }
       ],
       "referenceImages": [
-        { "title": "參考全景 1 (IMG_0962)", "image": "maps/DA-004/ref_01_IMG_0962.webp" },
-        { "title": "參考全景 2 (IMG_0965)", "image": "maps/DA-004/ref_02_IMG_0965.webp" },
-        { "title": "參考全景 3 (IMG_0966)", "image": "maps/DA-004/ref_03_IMG_0966.webp" },
-        { "title": "參考全景 4 (IMG_0967)", "image": "maps/DA-004/ref_04_IMG_0967.webp" },
-        { "title": "參考全景 5 (IMG_0968)", "image": "maps/DA-004/ref_05_IMG_0968.webp" },
-        { "title": "參考全景 6 (IMG_0969)", "image": "maps/DA-004/ref_06_IMG_0969.webp" }
+        {
+          "title": "參考全景 1 (IMG_0962)",
+          "image": "maps/DA-004/ref_01_IMG_0962.webp"
+        },
+        {
+          "title": "參考全景 2 (IMG_0965)",
+          "image": "maps/DA-004/ref_02_IMG_0965.webp"
+        },
+        {
+          "title": "參考全景 3 (IMG_0966)",
+          "image": "maps/DA-004/ref_03_IMG_0966.webp"
+        },
+        {
+          "title": "參考全景 4 (IMG_0967)",
+          "image": "maps/DA-004/ref_04_IMG_0967.webp"
+        },
+        {
+          "title": "參考全景 5 (IMG_0968)",
+          "image": "maps/DA-004/ref_05_IMG_0968.webp"
+        },
+        {
+          "title": "參考全景 6 (IMG_0969)",
+          "image": "maps/DA-004/ref_06_IMG_0969.webp"
+        }
       ],
       "zones": [
         {
@@ -60,7 +87,32 @@
               "boardId": "z01-main",
               "title": "書架藏書區正面照",
               "image": "maps/DA-004/DA-004-Z01_cover.webp",
-              "hotspots": []
+              "hotspots": [
+                { "id": "hs-1798560232961", "cellCode": "DA-004-Z01#B1-S1", "shortCode": "B1-S1", "label": "B1-S1", "x": 12.7, "y": 27.8, "w": 11.2, "h": 9.8 },
+                { "id": "hs-z01-b1-s2", "cellCode": "DA-004-Z01#B1-S2", "shortCode": "B1-S2", "label": "B1-S2", "x": 12.7, "y": 38.7, "w": 11.2, "h": 9.1 },
+                { "id": "hs-z01-b1-s3", "cellCode": "DA-004-Z01#B1-S3", "shortCode": "B1-S3", "label": "B1-S3", "x": 12.7, "y": 49.7, "w": 11.2, "h": 8.4 },
+                { "id": "hs-z01-b1-s4", "cellCode": "DA-004-Z01#B1-S4", "shortCode": "B1-S4", "label": "B1-S4", "x": 12.7, "y": 60.6, "w": 11.2, "h": 7.7 },
+                { "id": "hs-z01-b2-s1", "cellCode": "DA-004-Z01#B2-S1", "shortCode": "B2-S1", "label": "B2-S1", "x": 24.8, "y": 27.8, "w": 11.1, "h": 9.8 },
+                { "id": "hs-z01-b2-s2", "cellCode": "DA-004-Z01#B2-S2", "shortCode": "B2-S2", "label": "B2-S2", "x": 24.8, "y": 38.7, "w": 11.1, "h": 9.1 },
+                { "id": "hs-z01-b2-s3", "cellCode": "DA-004-Z01#B2-S3", "shortCode": "B2-S3", "label": "B2-S3", "x": 24.8, "y": 49.7, "w": 11.1, "h": 8.4 },
+                { "id": "hs-z01-b2-s4", "cellCode": "DA-004-Z01#B2-S4", "shortCode": "B2-S4", "label": "B2-S4", "x": 24.8, "y": 60.6, "w": 11.1, "h": 7.7 },
+                { "id": "hs-z01-b3-s1", "cellCode": "DA-004-Z01#B3-S1", "shortCode": "B3-S1", "label": "B3-S1", "x": 36.9, "y": 27.8, "w": 10.9, "h": 9.8 },
+                { "id": "hs-z01-b3-s2", "cellCode": "DA-004-Z01#B3-S2", "shortCode": "B3-S2", "label": "B3-S2", "x": 36.9, "y": 38.7, "w": 10.9, "h": 9.1 },
+                { "id": "hs-z01-b3-s3", "cellCode": "DA-004-Z01#B3-S3", "shortCode": "B3-S3", "label": "B3-S3", "x": 36.9, "y": 49.7, "w": 10.9, "h": 8.4 },
+                { "id": "hs-z01-b3-s4", "cellCode": "DA-004-Z01#B3-S4", "shortCode": "B3-S4", "label": "B3-S4", "x": 36.9, "y": 60.6, "w": 10.9, "h": 7.7 },
+                { "id": "hs-z01-b4-s1", "cellCode": "DA-004-Z01#B4-S1", "shortCode": "B4-S1", "label": "B4-S1", "x": 48.9, "y": 27.8, "w": 10.8, "h": 9.8 },
+                { "id": "hs-z01-b4-s2", "cellCode": "DA-004-Z01#B4-S2", "shortCode": "B4-S2", "label": "B4-S2", "x": 48.9, "y": 38.7, "w": 10.8, "h": 9.1 },
+                { "id": "hs-z01-b4-s3", "cellCode": "DA-004-Z01#B4-S3", "shortCode": "B4-S3", "label": "B4-S3", "x": 48.9, "y": 49.7, "w": 10.8, "h": 8.4 },
+                { "id": "hs-z01-b4-s4", "cellCode": "DA-004-Z01#B4-S4", "shortCode": "B4-S4", "label": "B4-S4", "x": 48.9, "y": 60.6, "w": 10.8, "h": 7.7 },
+                { "id": "hs-z01-b5-s1", "cellCode": "DA-004-Z01#B5-S1", "shortCode": "B5-S1", "label": "B5-S1", "x": 61, "y": 27.8, "w": 10.6, "h": 9.8 },
+                { "id": "hs-z01-b5-s2", "cellCode": "DA-004-Z01#B5-S2", "shortCode": "B5-S2", "label": "B5-S2", "x": 61, "y": 38.7, "w": 10.6, "h": 9.1 },
+                { "id": "hs-z01-b5-s3", "cellCode": "DA-004-Z01#B5-S3", "shortCode": "B5-S3", "label": "B5-S3", "x": 61, "y": 49.7, "w": 10.6, "h": 8.4 },
+                { "id": "hs-z01-b5-s4", "cellCode": "DA-004-Z01#B5-S4", "shortCode": "B5-S4", "label": "B5-S4", "x": 61, "y": 60.6, "w": 10.6, "h": 7.7 },
+                { "id": "hs-z01-b6-s1", "cellCode": "DA-004-Z01#B6-S1", "shortCode": "B6-S1", "label": "B6-S1", "x": 73.1, "y": 27.8, "w": 10.5, "h": 9.8 },
+                { "id": "hs-z01-b6-s2", "cellCode": "DA-004-Z01#B6-S2", "shortCode": "B6-S2", "label": "B6-S2", "x": 73.1, "y": 38.7, "w": 10.5, "h": 9.1 },
+                { "id": "hs-z01-b6-s3", "cellCode": "DA-004-Z01#B6-S3", "shortCode": "B6-S3", "label": "B6-S3", "x": 73.1, "y": 49.7, "w": 10.5, "h": 8.4 },
+                { "id": "hs-1798561580848", "cellCode": "DA-004-Z01#B6-S4", "shortCode": "B6-S4", "label": "B6-S4", "x": 73.1, "y": 60.6, "w": 10.5, "h": 7.7 }
+              ]
             }
           ]
         },
@@ -73,7 +125,26 @@
               "boardId": "z02-main",
               "title": "書架旁置物櫃（開門正面）",
               "image": "maps/DA-004/DA-004-Z02_cover.webp",
-              "hotspots": []
+              "hotspots": [
+                { "id": "hs-1798563532390", "cellCode": "DA-004-Z02#B7-S1", "shortCode": "B7-S1", "label": "B7-S1", "x": 10.1, "y": 32.8, "w": 8.9, "h": 6.5 },
+                { "id": "hs-z02-b7-s2", "cellCode": "DA-004-Z02#B7-S2", "shortCode": "B7-S2", "label": "B7-S2", "x": 10.4, "y": 42.5, "w": 8.4, "h": 6.5 },
+                { "id": "hs-z02-b7-s3", "cellCode": "DA-004-Z02#B7-S3", "shortCode": "B7-S3", "label": "B7-S3", "x": 10.7, "y": 52.3, "w": 8, "h": 6.5 },
+                { "id": "hs-z02-b7-s4", "cellCode": "DA-004-Z02#B7-S4", "shortCode": "B7-S4", "label": "B7-S4", "x": 11, "y": 62, "w": 7.5, "h": 6.4 },
+                { "id": "hs-z02-b7-s5", "cellCode": "DA-004-Z02#B7-S5", "shortCode": "B7-S5", "label": "B7-S5", "x": 11.3, "y": 71.8, "w": 7.1, "h": 6.4 },
+                { "id": "hs-1798563555315", "cellCode": "DA-004-Z02#B7-S6", "shortCode": "B7-S6", "label": "B7-S6", "x": 11.6, "y": 81.5, "w": 6.6, "h": 6.4 },
+                { "id": "hs-1798563564490", "cellCode": "DA-004-Z02#B8-S1", "shortCode": "B8-S1", "label": "B8-S1", "x": 32.6, "y": 32.5, "w": 11.5, "h": 5.8 },
+                { "id": "hs-z02-b8-s2", "cellCode": "DA-004-Z02#B8-S2", "shortCode": "B8-S2", "label": "B8-S2", "x": 32.6, "y": 43, "w": 11.9, "h": 5.6 },
+                { "id": "hs-z02-b8-s3", "cellCode": "DA-004-Z02#B8-S3", "shortCode": "B8-S3", "label": "B8-S3", "x": 32.5, "y": 53.6, "w": 12.2, "h": 5.5 },
+                { "id": "hs-z02-b8-s4", "cellCode": "DA-004-Z02#B8-S4", "shortCode": "B8-S4", "label": "B8-S4", "x": 32.5, "y": 64.1, "w": 12.6, "h": 5.3 },
+                { "id": "hs-z02-b8-s5", "cellCode": "DA-004-Z02#B8-S5", "shortCode": "B8-S5", "label": "B8-S5", "x": 32.4, "y": 74.7, "w": 12.9, "h": 5.2 },
+                { "id": "hs-1798563573484", "cellCode": "DA-004-Z02#B8-S6", "shortCode": "B8-S6", "label": "B8-S6", "x": 32.4, "y": 85.2, "w": 13.3, "h": 5 },
+                { "id": "hs-1798563582336", "cellCode": "DA-004-Z02#B9-S1", "shortCode": "B9-S1", "label": "B9-S1", "x": 57.7, "y": 32.9, "w": 10.9, "h": 5.2 },
+                { "id": "hs-z02-b9-s2", "cellCode": "DA-004-Z02#B9-S2", "shortCode": "B9-S2", "label": "B9-S2", "x": 57.4, "y": 43.8, "w": 11.2, "h": 5.1 },
+                { "id": "hs-z02-b9-s3", "cellCode": "DA-004-Z02#B9-S3", "shortCode": "B9-S3", "label": "B9-S3", "x": 57.2, "y": 54.6, "w": 11.5, "h": 5 },
+                { "id": "hs-z02-b9-s4", "cellCode": "DA-004-Z02#B9-S4", "shortCode": "B9-S4", "label": "B9-S4", "x": 56.9, "y": 65.5, "w": 11.9, "h": 4.8 },
+                { "id": "hs-z02-b9-s5", "cellCode": "DA-004-Z02#B9-S5", "shortCode": "B9-S5", "label": "B9-S5", "x": 56.7, "y": 76.3, "w": 12.2, "h": 4.7 },
+                { "id": "hs-1798563592422", "cellCode": "DA-004-Z02#B9-S6", "shortCode": "B9-S6", "label": "B9-S6", "x": 56.4, "y": 87.2, "w": 12.5, "h": 4.6 }
+              ]
             },
             {
               "boardId": "z02-alt",
@@ -92,7 +163,20 @@
               "boardId": "z03-main",
               "title": "書架下雙開門置物櫃（全景開門）",
               "image": "maps/DA-004/DA-004-Z03_cover.webp",
-              "hotspots": []
+              "hotspots": [
+                { "id": "hs-1798565474039", "cellCode": "DA-004-Z03#B10-S1", "shortCode": "B10-S1", "label": "B10-S1", "x": 5.2, "y": 13.5, "w": 10, "h": 22.3 },
+                { "id": "hs-z03-b10-s2", "cellCode": "DA-004-Z03#B10-S2", "shortCode": "B10-S2", "label": "B10-S2", "x": 5.2, "y": 61.3, "w": 10, "h": 25.5 },
+                { "id": "hs-z03-b11-s1", "cellCode": "DA-004-Z03#B11-S1", "shortCode": "B11-S1", "label": "B11-S1", "x": 20.8, "y": 13.5, "w": 10.4, "h": 22.3 },
+                { "id": "hs-z03-b11-s2", "cellCode": "DA-004-Z03#B11-S2", "shortCode": "B11-S2", "label": "B11-S2", "x": 20.8, "y": 61.3, "w": 10.4, "h": 25.5 },
+                { "id": "hs-z03-b12-s1", "cellCode": "DA-004-Z03#B12-S1", "shortCode": "B12-S1", "label": "B12-S1", "x": 36.4, "y": 13.5, "w": 10.7, "h": 22.3 },
+                { "id": "hs-z03-b12-s2", "cellCode": "DA-004-Z03#B12-S2", "shortCode": "B12-S2", "label": "B12-S2", "x": 36.4, "y": 61.3, "w": 10.7, "h": 25.5 },
+                { "id": "hs-z03-b13-s1", "cellCode": "DA-004-Z03#B13-S1", "shortCode": "B13-S1", "label": "B13-S1", "x": 52.1, "y": 13.5, "w": 11.1, "h": 22.3 },
+                { "id": "hs-z03-b13-s2", "cellCode": "DA-004-Z03#B13-S2", "shortCode": "B13-S2", "label": "B13-S2", "x": 52.1, "y": 61.3, "w": 11.1, "h": 25.5 },
+                { "id": "hs-z03-b14-s1", "cellCode": "DA-004-Z03#B14-S1", "shortCode": "B14-S1", "label": "B14-S1", "x": 67.7, "y": 13.5, "w": 11.4, "h": 22.3 },
+                { "id": "hs-z03-b14-s2", "cellCode": "DA-004-Z03#B14-S2", "shortCode": "B14-S2", "label": "B14-S2", "x": 67.7, "y": 61.3, "w": 11.4, "h": 25.5 },
+                { "id": "hs-z03-b15-s1", "cellCode": "DA-004-Z03#B15-S1", "shortCode": "B15-S1", "label": "B15-S1", "x": 83.3, "y": 13.5, "w": 11.8, "h": 22.3 },
+                { "id": "hs-1798565488674", "cellCode": "DA-004-Z03#B15-S2", "shortCode": "B15-S2", "label": "B15-S2", "x": 83.3, "y": 61.3, "w": 11.8, "h": 25.5 }
+              ]
             }
           ]
         },
@@ -105,7 +189,23 @@
               "boardId": "z04-main",
               "title": "流理台正面照（開門開抽屜）",
               "image": "maps/DA-004/DA-004-Z04_cover.webp",
-              "hotspots": []
+              "hotspots": [
+                { "id": "hs-1798566407658", "cellCode": "DA-004-Z04#B16-S1", "shortCode": "B16-S1", "label": "B16-S1", "x": 10.5, "y": 38.5, "w": 10.5, "h": 11 },
+                { "id": "hs-1798566415351", "cellCode": "DA-004-Z04#B16-S2", "shortCode": "B16-S2", "label": "B16-S2", "x": 23, "y": 34, "w": 8.5, "h": 14.5 },
+                { "id": "hs-1798566424675", "cellCode": "DA-004-Z04#B16-S3", "shortCode": "B16-S3", "label": "B16-S3", "x": 34, "y": 36.5, "w": 10.5, "h": 13.5 },
+                { "id": "hs-1798566436164", "cellCode": "DA-004-Z04#B16-S4", "shortCode": "B16-S4", "label": "B16-S4", "x": 53.5, "y": 41, "w": 40.5, "h": 9.5 },
+                { "id": "hs-1798566285900", "cellCode": "DA-004-Z04#B17-S1", "shortCode": "B17-S1", "label": "B17-S1", "x": 4.5, "y": 58, "w": 8.5, "h": 24 },
+                { "id": "hs-1798566318884", "cellCode": "DA-004-Z04#B18-S1", "shortCode": "B18-S1", "label": "B18-S1", "x": 15, "y": 58, "w": 9, "h": 24 },
+                { "id": "hs-1798566329264", "cellCode": "DA-004-Z04#B19-S1", "shortCode": "B19-S1", "label": "B19-S1", "x": 30.5, "y": 57.5, "w": 9, "h": 11 },
+                { "id": "hs-1798566336250", "cellCode": "DA-004-Z04#B19-S2", "shortCode": "B19-S2", "label": "B19-S2", "x": 30.5, "y": 71, "w": 9, "h": 12 },
+                { "id": "hs-1798566342210", "cellCode": "DA-004-Z04#B20-S1", "shortCode": "B20-S1", "label": "B20-S1", "x": 41.5, "y": 57.5, "w": 8.5, "h": 11 },
+                { "id": "hs-1798566348745", "cellCode": "DA-004-Z04#B20-S2", "shortCode": "B20-S2", "label": "B20-S2", "x": 41.5, "y": 71, "w": 8.5, "h": 12 },
+                { "id": "hs-1798566354643", "cellCode": "DA-004-Z04#B21-S1", "shortCode": "B21-S1", "label": "B21-S1", "x": 53.5, "y": 58, "w": 12, "h": 24 },
+                { "id": "hs-1798566391253", "cellCode": "DA-004-Z04#B22-D1", "shortCode": "B22-D1", "label": "B22-D1", "x": 71.5, "y": 54, "w": 13, "h": 10.5 },
+                { "id": "hs-1798566395768", "cellCode": "DA-004-Z04#B22-D2", "shortCode": "B22-D2", "label": "B22-D2", "x": 71.5, "y": 67.5, "w": 13, "h": 11.5 },
+                { "id": "hs-1798566400477", "cellCode": "DA-004-Z04#B22-D3", "shortCode": "B22-D3", "label": "B22-D3", "x": 71.5, "y": 82, "w": 13, "h": 14 },
+                { "id": "hs-1798566374104", "cellCode": "DA-004-Z04#B23-S1", "shortCode": "B23-S1", "label": "B23-S1", "x": 89.5, "y": 58, "w": 9, "h": 24 }
+              ]
             },
             {
               "boardId": "z04-alt",
@@ -124,7 +224,10 @@
               "boardId": "z05-main",
               "title": "電視牆正面照",
               "image": "maps/DA-004/DA-004-Z05_cover.webp",
-              "hotspots": []
+              "hotspots": [
+                { "id": "hs-1798566998952", "cellCode": "DA-004-Z05#B24-S1", "shortCode": "B24-S1", "label": "B24-S1", "x": 31.4, "y": 23.5, "w": 33.6, "h": 25 },
+                { "id": "hs-1798567011754", "cellCode": "DA-004-Z05#B24-S2", "shortCode": "B24-S2", "label": "B24-S2", "x": 19.1, "y": 51, "w": 66.7, "h": 10.6 }
+              ]
             }
           ]
         }
