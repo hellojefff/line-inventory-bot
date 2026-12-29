@@ -103,13 +103,13 @@
           "hotspotBoards": [
             {
               "boardId": "z04-main",
-              "title": "流理台正面照",
+              "title": "流理台正面照（開門開抽屜）",
               "image": "maps/DA-004/DA-004-Z04_cover.webp",
               "hotspots": []
             },
             {
               "boardId": "z04-alt",
-              "title": "流理台補充角度",
+              "title": "流理台關門全貌",
               "image": "maps/DA-004/DA-004-Z04_02.webp",
               "hotspots": []
             }

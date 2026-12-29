@@ -109,8 +109,13 @@ async function main() {
       quality: 80,
       extract: { left: 390, top: 2080, width: 3130, height: 810 }
     },
-    { src: '流理台及下方抽屜櫃子/IMG_0970.DNG', out: 'DA-004-Z04_cover.webp' },
-    { src: '流理台及下方抽屜櫃子/638952753171005720.jpg', out: 'DA-004-Z04_02.webp' },
+    {
+      src: '流理台及下方抽屜櫃子/638952753171005720.jpg',
+      out: 'DA-004-Z04_cover.webp',
+      quality: 80,
+      extract: { left: 0, top: 430, width: 1477, height: 678 }
+    },
+    { src: '流理台及下方抽屜櫃子/IMG_0970.DNG', out: 'DA-004-Z04_02.webp' },
     { src: '電視牆/IMG_9967.DNG', out: 'DA-004-Z05_cover.webp' },
     { src: '小教室參考瀏覽/IMG_0962.DNG', out: 'ref_01_IMG_0962.webp' },
     { src: '小教室參考瀏覽/IMG_0965.DNG', out: 'ref_02_IMG_0965.webp' },
