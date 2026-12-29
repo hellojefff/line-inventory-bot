@@ -114,6 +114,15 @@ function resetPendingBatchId() {
   pendingBatchRequestId.value = null;
 }
 
+function backToZonePicker() {
+  const cell = activeCellCode.value;
+  if (cell) {
+    router.push({ path: '/locations', query: { cell } });
+  } else {
+    router.push('/locations');
+  }
+}
+
 async function resolveCurrentCell() {
   const qCell = typeof route.query.cell === 'string' ? route.query.cell.trim() : '';
   if (!qCell) {
@@ -621,6 +630,16 @@ async function confirmVoid() {
 
     <!-- 盤點主操作區 -->
     <template v-else>
+      <div class="stocktake-top-nav">
+        <button
+          type="button"
+          class="btn btn-outline-green btn-block back-to-zone-btn"
+          @click="backToZonePicker"
+        >
+          ↩️ 返回上一層（換選同區格位）
+        </button>
+      </div>
+
       <section class="card">
         <h1 class="page-title">📸 格位拍照批次盤點</h1>
         <p class="page-desc">
@@ -1000,6 +1019,15 @@ async function confirmVoid() {
 </template>
 
 <style scoped>
+.stocktake-top-nav {
+  margin-bottom: 12px;
+}
+
+.back-to-zone-btn {
+  min-height: 48px;
+  font-size: 17px;
+}
+
 .camera-main-btn {
   min-height: 54px;
   font-size: 19px;

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue';
-import { useRouter } from 'vue-router';
+import { ref, computed, onMounted, watch, nextTick } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { callGasApi, ApiClientError } from '@/api/client';
 import { useAuthStore } from '@/stores/auth';
 import { useStocktakeStore } from '@/stores/stocktake';
@@ -17,11 +17,19 @@ import type {
   ZoneVisualConfig
 } from '@/types/api';
 
+const route = useRoute();
 const router = useRouter();
 const authStore = useAuthStore();
 const stocktakeStore = useStocktakeStore();
 const treeStore = useLocationTreeStore();
 const visualMapStore = useVisualMapStore();
+
+const pickerCardRef = ref<HTMLElement | null>(null);
+
+const currentCellCode = computed(() => {
+  const qCell = typeof route.query.cell === 'string' ? route.query.cell.trim() : '';
+  return qCell || stocktakeStore.currentLocation?.cellCode || '';
+});
 
 const visualMap = computed(() => visualMapStore.visualMap);
 const isAdminOrDev = computed(
@@ -190,17 +198,79 @@ function selectSpace(locId: string, spaceName: string) {
   step.value = 'zones';
 }
 
-function selectZone(zoneId: string) {
+function selectZone(zoneId: string, fallbackZoneName?: string) {
   const matched = zones.value.find((z) => z.zoneId === zoneId);
   const visual = currentSpaceVisual.value?.zones.find((z) => z.zoneId === zoneId);
   selectedZone.value = {
     zoneId,
-    zoneName: matched?.zoneName || visual?.zoneName || zoneId
+    zoneName: matched?.zoneName || visual?.zoneName || fallbackZoneName || zoneId
   };
   refBoardIdx.value = 0;
   cellViewMode.value = getZoneHasHotspots(zoneId) ? 'hotspot' : 'grid';
   step.value = 'cells';
 }
+
+function resolveHierarchyForCell(cellCode: string): LocationInfo | null {
+  const target = cellCode.trim().toUpperCase();
+  if (!target) return null;
+
+  const cur = stocktakeStore.currentLocation;
+  if (
+    cur &&
+    cur.cellCode.toUpperCase() === target &&
+    cur.siteName &&
+    cur.floorName &&
+    cur.locId &&
+    cur.zoneId
+  ) {
+    return cur;
+  }
+
+  const localCell = treeStore.findCell(cellCode);
+  if (localCell) return localCell;
+
+  const hashIdx = cellCode.indexOf('#');
+  if (hashIdx > 0) {
+    const zoneId = cellCode.slice(0, hashIdx).trim();
+    const zoneFallback = treeStore.getZoneCells(zoneId)[0];
+    if (zoneFallback) return zoneFallback;
+  }
+
+  return null;
+}
+
+function locateToCellZone(cellCode: string, scrollToPicker: boolean) {
+  if (!cellCode) return;
+  const loc = resolveHierarchyForCell(cellCode);
+  if (!loc) return;
+
+  selectedSite.value = loc.siteName;
+  selectedFloor.value = loc.floorName;
+  selectedLoc.value = { locId: loc.locId, spaceName: loc.spaceName };
+  showRefs.value = false;
+  selectZone(loc.zoneId, loc.zoneName);
+
+  if (scrollToPicker) {
+    void nextTick(() => {
+      pickerCardRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+}
+
+onMounted(() => {
+  if (currentCellCode.value) {
+    locateToCellZone(currentCellCode.value, Boolean(route.query.cell));
+  }
+});
+
+watch(
+  () => route.query.cell,
+  (newCell) => {
+    if (typeof newCell === 'string' && newCell.trim()) {
+      locateToCellZone(newCell.trim(), true);
+    }
+  }
+);
 
 async function selectCell(cellCode: string) {
   const localCell = treeStore.findCell(cellCode);
@@ -280,7 +350,7 @@ function goBack() {
     </section>
 
     <!-- 靜態優先儲位導覽卡片 -->
-    <section class="card">
+    <section ref="pickerCardRef" class="card picker-card">
       <div class="sync-header">
         <div>
           <h2 class="section-title mb-0">{{ stepTitle }}</h2>
@@ -478,6 +548,7 @@ function goBack() {
         <HotspotBoardViewer
           v-if="boardsWithHotspots.length > 0 && cellViewMode === 'hotspot'"
           :boards="boardsWithHotspots"
+          :active-cell-code="currentCellCode"
           @select-cell="selectCell"
         />
 
@@ -769,5 +840,9 @@ function goBack() {
   height: auto;
   border-radius: var(--radius-sm);
   border: 1.5px solid #cbd5e1;
+}
+
+.picker-card {
+  scroll-margin-top: 175px;
 }
 </style>

@@ -5,21 +5,33 @@ import type { CellHotspot, HotspotBoardConfig } from '@/types/api';
 
 const props = defineProps<{
   boards: HotspotBoardConfig[];
+  activeCellCode?: string;
 }>();
 
 const emit = defineEmits<{
   selectCell: [cellCode: string];
 }>();
 
-const activeBoardIdx = ref(0);
+function findBoardIndexForCell(boards: HotspotBoardConfig[], cellCode?: string): number {
+  const target = cellCode?.trim().toUpperCase();
+  if (!target) return 0;
+  const idx = boards.findIndex((b) =>
+    b.hotspots.some((hs) => hs.cellCode.toUpperCase() === target)
+  );
+  return idx >= 0 ? idx : 0;
+}
+
+const activeBoardIdx = ref(findBoardIndexForCell(props.boards, props.activeCellCode));
 const zoomed = ref(false);
 const showLabels = ref(false);
 
 watch(
-  () => props.boards,
-  () => {
-    activeBoardIdx.value = 0;
-    zoomed.value = false;
+  [() => props.boards, () => props.activeCellCode],
+  ([newBoards, newCellCode], [oldBoards]) => {
+    if (newBoards !== oldBoards) {
+      zoomed.value = false;
+    }
+    activeBoardIdx.value = findBoardIndexForCell(newBoards, newCellCode);
   }
 );
 
