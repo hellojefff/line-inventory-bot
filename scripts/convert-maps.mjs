@@ -65,22 +65,24 @@ async function convertOne(srcRel, outName, options = {}) {
     : { quality: options.quality ?? 75 };
 
   let info;
-  try {
-    info = await sharp(srcPath)
-      .rotate()
+  const runSharp = (input) => {
+    let pipeline = sharp(input).rotate();
+    if (options.extract) {
+      pipeline = pipeline.extract(options.extract);
+    }
+    return pipeline
       .resize({ width: MAX_WIDTH, withoutEnlargement: true })
       .webp(webpOpts)
       .toFile(outPath);
+  };
+  try {
+    info = await runSharp(srcPath);
   } catch (err) {
     if (path.extname(srcPath).toLowerCase() === '.dng') {
       const embedded = extractLargestEmbeddedJpeg(srcPath);
       if (!embedded) throw err;
       console.warn(`[FALLBACK] ${srcRel} 改用內嵌 JPEG 預覽`);
-      info = await sharp(embedded)
-        .rotate()
-        .resize({ width: MAX_WIDTH, withoutEnlargement: true })
-        .webp(webpOpts)
-        .toFile(outPath);
+      info = await runSharp(embedded);
     } else {
       throw err;
     }
@@ -101,7 +103,12 @@ async function main() {
     { src: '書架旁置物櫃/IMG_0972.DNG', out: 'DA-004-Z02_cover.webp' },
     { src: '書架旁置物櫃/638937595174977538.jpg', out: 'DA-004-Z02_02.webp' },
     { src: '書架旁置物櫃/638937595174977538(1).jpg', out: 'DA-004-Z02_03.webp' },
-    { src: '書架下雙開門置物櫃/PANORAMA_Z01_Z03_OPEN.jpeg', out: 'DA-004-Z03_cover.webp' },
+    {
+      src: '書架藏書區/IMG_0963.jpg',
+      out: 'DA-004-Z03_cover.webp',
+      quality: 80,
+      extract: { left: 390, top: 2080, width: 3130, height: 810 }
+    },
     { src: '流理台及下方抽屜櫃子/IMG_0970.DNG', out: 'DA-004-Z04_cover.webp' },
     { src: '流理台及下方抽屜櫃子/638952753171005720.jpg', out: 'DA-004-Z04_02.webp' },
     { src: '電視牆/IMG_9967.DNG', out: 'DA-004-Z05_cover.webp' },
@@ -129,7 +136,11 @@ async function main() {
       continue;
     }
     seenHashes.add(h);
-    const res = await convertOne(t.src, t.out, { nearLossless: t.nearLossless, quality: 75 });
+    const res = await convertOne(t.src, t.out, {
+      nearLossless: t.nearLossless,
+      quality: t.quality ?? 75,
+      extract: t.extract
+    });
     if (res) {
       totalBytes += res.bytes;
       count++;
