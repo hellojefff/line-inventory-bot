@@ -13,6 +13,7 @@ const emit = defineEmits<{
 
 const activeBoardIdx = ref(0);
 const zoomed = ref(false);
+const showLabels = ref(false);
 
 watch(
   () => props.boards,
@@ -47,14 +48,27 @@ function handleHotspotClick(hs: CellHotspot) {
     </div>
 
     <div class="board-toolbar">
-      <span class="board-hint">👆 點擊照片上的綠色層格框直接進入盤點</span>
-      <button
-        type="button"
-        class="btn btn-outline zoom-btn"
-        @click="zoomed = !zoomed"
-      >
-        {{ zoomed ? '縮小全覽' : '🔍 放大 160%' }}
-      </button>
+      <span class="board-hint">
+        {{ showLabels ? '👆 點擊照片上的綠色層格框直接進入盤點' : '👆 點擊照片上對應的綠點即可直接盤點' }}
+      </span>
+      <div class="toolbar-actions">
+        <button
+          type="button"
+          class="btn toolbar-btn"
+          :class="showLabels ? 'btn-dark-green' : 'btn-outline'"
+          :aria-pressed="showLabels"
+          @click="showLabels = !showLabels"
+        >
+          🏷️ 顯示編號
+        </button>
+        <button
+          type="button"
+          class="btn btn-outline toolbar-btn"
+          @click="zoomed = !zoomed"
+        >
+          {{ zoomed ? '縮小全覽' : '🔍 放大 160%' }}
+        </button>
+      </div>
     </div>
 
     <div class="board-scroller">
@@ -69,6 +83,7 @@ function handleHotspotClick(hs: CellHotspot) {
           :key="hs.id || `${hs.cellCode}-${i}`"
           type="button"
           class="cell-hotspot"
+          :class="{ 'show-labels': showLabels }"
           :style="{
             left: `${hs.x}%`,
             top: `${hs.y}%`,
@@ -78,7 +93,8 @@ function handleHotspotClick(hs: CellHotspot) {
           :aria-label="`${hs.shortCode} ${hs.label}`"
           @click="handleHotspotClick(hs)"
         >
-          <span class="cell-hs-tag">{{ hs.label || hs.shortCode }}</span>
+          <span v-if="showLabels" class="cell-hs-tag">{{ hs.label || hs.shortCode }}</span>
+          <span v-else class="cell-hs-dot" aria-hidden="true" />
         </button>
       </div>
     </div>
@@ -109,7 +125,14 @@ function handleHotspotClick(hs: CellHotspot) {
   font-weight: 600;
 }
 
-.zoom-btn {
+.toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.toolbar-btn {
   min-height: 48px;
   font-size: 16px;
 }
@@ -141,24 +164,54 @@ function handleHotspotClick(hs: CellHotspot) {
 
 .cell-hotspot {
   position: absolute;
-  border: 2px solid #16a34a;
-  background: rgba(22, 163, 74, 0.26);
+  border: 2px solid transparent;
+  background: transparent;
   border-radius: 6px;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 2px;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
 }
 
 .cell-hotspot:hover,
 .cell-hotspot:focus-visible {
+  background: rgba(22, 163, 74, 0.18);
+  border-color: rgba(22, 163, 74, 0.55);
+  outline: 2px solid rgba(255, 255, 255, 0.85);
+}
+
+.cell-hotspot:active {
+  background: rgba(22, 163, 74, 0.28);
+}
+
+.cell-hotspot.show-labels {
+  border: 2px solid #16a34a;
+  background: rgba(22, 163, 74, 0.26);
+}
+
+.cell-hotspot.show-labels:hover,
+.cell-hotspot.show-labels:focus-visible {
   background: rgba(22, 163, 74, 0.48);
   outline: 2px solid #ffffff;
 }
 
+.cell-hs-dot {
+  display: block;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #166534;
+  border: 2.5px solid #ffffff;
+  box-shadow:
+    0 0 0 3px rgba(22, 163, 74, 0.35),
+    0 2px 6px rgba(15, 23, 42, 0.45);
+  pointer-events: none;
+}
+
 .cell-hs-tag {
-  background: rgba(22, 101, 52, 0.92);
+  background: rgba(15, 23, 42, 0.85);
   color: #ffffff;
   font-size: 13px;
   font-weight: 800;
@@ -166,5 +219,6 @@ function handleHotspotClick(hs: CellHotspot) {
   border-radius: 4px;
   line-height: 1.2;
   white-space: nowrap;
+  pointer-events: none;
 }
 </style>
