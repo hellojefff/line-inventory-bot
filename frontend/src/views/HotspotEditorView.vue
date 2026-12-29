@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue';
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useLocationTreeStore } from '@/stores/locationTree';
@@ -203,11 +203,28 @@ function onLocalImageUpload(event: Event) {
 const stageRef = ref<HTMLDivElement | null>(null);
 
 type DragAction =
+  | { kind: 'pendingCreate'; startX: number; startY: number }
   | { kind: 'create'; startX: number; startY: number; index: number }
   | { kind: 'move'; startX: number; startY: number; index: number; orig: { x: number; y: number; w: number; h: number } }
   | { kind: 'resize'; corner: 'nw' | 'ne' | 'sw' | 'se'; startX: number; startY: number; index: number; orig: { x: number; y: number; w: number; h: number } };
 
+const DRAG_CREATE_THRESHOLD = 1.2;
+
 const dragState = ref<DragAction | null>(null);
+
+function handleKeyDown(e: KeyboardEvent) {
+  if (e.key === 'Escape' && selectedHotspotIndex.value !== null) {
+    selectedHotspotIndex.value = null;
+  }
+}
+
+onMounted(() => {
+  window.addEventListener('keydown', handleKeyDown);
+});
+
+onUnmounted(() => {
+  window.removeEventListener('keydown', handleKeyDown);
+});
 
 function round1(n: number): number {
   return Math.round(n * 10) / 10;
@@ -233,42 +250,8 @@ function onStagePointerDown(e: PointerEvent) {
   e.preventDefault();
   stageRef.value.setPointerCapture(e.pointerId);
   const pt = getPointerPct(e);
-
-  if (mode.value === 'floorplan') {
-    if (!currentSpace.value) return;
-    if (!currentSpace.value.floorplanHotspots) {
-      currentSpace.value.floorplanHotspots = [];
-    }
-    const newHs: FloorplanHotspot = {
-      id: `fp-${Date.now()}`,
-      label: '新區域熱區',
-      zoneIds: [],
-      x: round1(pt.x),
-      y: round1(pt.y),
-      w: 0,
-      h: 0
-    };
-    currentSpace.value.floorplanHotspots.push(newHs);
-    const idx = currentSpace.value.floorplanHotspots.length - 1;
-    selectedHotspotIndex.value = idx;
-    dragState.value = { kind: 'create', startX: pt.x, startY: pt.y, index: idx };
-  } else {
-    if (!currentBoard.value) return;
-    const newHs: CellHotspot = {
-      id: `hs-${Date.now()}`,
-      cellCode: '',
-      shortCode: '',
-      label: '未綁定',
-      x: round1(pt.x),
-      y: round1(pt.y),
-      w: 0,
-      h: 0
-    };
-    currentBoard.value.hotspots.push(newHs);
-    const idx = currentBoard.value.hotspots.length - 1;
-    selectedHotspotIndex.value = idx;
-    dragState.value = { kind: 'create', startX: pt.x, startY: pt.y, index: idx };
-  }
+  // 僅先進入 pendingCreate，避免在空白處單點時誤建空白框並觸發草稿異動
+  dragState.value = { kind: 'pendingCreate', startX: pt.x, startY: pt.y };
 }
 
 function onBoxPointerDown(e: PointerEvent, index: number) {
@@ -315,7 +298,54 @@ function onCornerPointerDown(
 function onStagePointerMove(e: PointerEvent) {
   if (!dragState.value || !stageRef.value) return;
   const pt = getPointerPct(e);
-  const st = dragState.value;
+  let st = dragState.value;
+
+  if (st.kind === 'pendingCreate') {
+    if (
+      Math.abs(pt.x - st.startX) < DRAG_CREATE_THRESHOLD &&
+      Math.abs(pt.y - st.startY) < DRAG_CREATE_THRESHOLD
+    ) {
+      return;
+    }
+    if (mode.value === 'floorplan') {
+      if (!currentSpace.value) return;
+      if (!currentSpace.value.floorplanHotspots) {
+        currentSpace.value.floorplanHotspots = [];
+      }
+      const newHs: FloorplanHotspot = {
+        id: `fp-${Date.now()}`,
+        label: '新區域熱區',
+        zoneIds: [],
+        x: round1(st.startX),
+        y: round1(st.startY),
+        w: 0,
+        h: 0
+      };
+      currentSpace.value.floorplanHotspots.push(newHs);
+      const idx = currentSpace.value.floorplanHotspots.length - 1;
+      selectedHotspotIndex.value = idx;
+      st = { kind: 'create', startX: st.startX, startY: st.startY, index: idx };
+      dragState.value = st;
+    } else {
+      if (!currentBoard.value) return;
+      const newHs: CellHotspot = {
+        id: `hs-${Date.now()}`,
+        cellCode: '',
+        shortCode: '',
+        label: '未綁定',
+        x: round1(st.startX),
+        y: round1(st.startY),
+        w: 0,
+        h: 0
+      };
+      currentBoard.value.hotspots.push(newHs);
+      const idx = currentBoard.value.hotspots.length - 1;
+      selectedHotspotIndex.value = idx;
+      st = { kind: 'create', startX: st.startX, startY: st.startY, index: idx };
+      dragState.value = st;
+    }
+  }
+
   const target = activeHotspots.value[st.index];
   if (!target) return;
 
@@ -356,7 +386,10 @@ function onStagePointerUp(e: PointerEvent) {
   if (stageRef.value?.hasPointerCapture(e.pointerId)) {
     stageRef.value.releasePointerCapture(e.pointerId);
   }
-  if (st.kind === 'create') {
+  if (st.kind === 'pendingCreate') {
+    // 單點空白處未拖拉：取消選取，不新增空白框
+    selectedHotspotIndex.value = null;
+  } else if (st.kind === 'create') {
     const target = activeHotspots.value[st.index];
     if (target && (target.w < 1.5 || target.h < 1.5)) {
       removeHotspot(st.index);
@@ -676,13 +709,22 @@ function onImportJsonFile(event: Event) {
       <section v-if="selectedFloorplanHotspot" class="card">
         <div class="prop-header">
           <h2 class="section-title mb-0">編輯平面圖熱區 #{{ (selectedHotspotIndex ?? 0) + 1 }}</h2>
-          <button
-            type="button"
-            class="btn btn-danger-outline"
-            @click="removeHotspot(selectedHotspotIndex!)"
-          >
-            🗑️ 刪除框
-          </button>
+          <div class="prop-actions">
+            <button
+              type="button"
+              class="btn btn-outline"
+              @click="selectedHotspotIndex = null"
+            >
+              取消選取
+            </button>
+            <button
+              type="button"
+              class="btn btn-danger-outline"
+              @click="removeHotspot(selectedHotspotIndex!)"
+            >
+              🗑️ 刪除框
+            </button>
+          </div>
         </div>
 
         <div class="field">
@@ -736,13 +778,22 @@ function onImportJsonFile(event: Event) {
       <section v-if="selectedCellHotspot" class="card">
         <div class="prop-header">
           <h2 class="section-title mb-0">編輯層格熱區 #{{ (selectedHotspotIndex ?? 0) + 1 }}</h2>
-          <button
-            type="button"
-            class="btn btn-danger-outline"
-            @click="removeHotspot(selectedHotspotIndex!)"
-          >
-            🗑️ 刪除框
-          </button>
+          <div class="prop-actions">
+            <button
+              type="button"
+              class="btn btn-outline"
+              @click="selectedHotspotIndex = null"
+            >
+              取消選取
+            </button>
+            <button
+              type="button"
+              class="btn btn-danger-outline"
+              @click="removeHotspot(selectedHotspotIndex!)"
+            >
+              🗑️ 刪除框
+            </button>
+          </div>
         </div>
 
         <div class="field">
@@ -805,7 +856,7 @@ function onImportJsonFile(event: Event) {
             type="button"
             class="btn"
             :class="idx === selectedHotspotIndex ? 'btn-dark-green' : 'btn-outline'"
-            @click="selectedHotspotIndex = idx"
+            @click="selectedHotspotIndex = selectedHotspotIndex === idx ? null : idx"
           >
             #{{ idx + 1 }} {{ hs.label || ('cellCode' in hs ? hs.shortCode : '') || '未命名' }}
           </button>
@@ -925,10 +976,17 @@ function onImportJsonFile(event: Event) {
 
 .prop-header {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 10px;
   margin-bottom: 12px;
+}
+
+.prop-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .zone-check-list {
