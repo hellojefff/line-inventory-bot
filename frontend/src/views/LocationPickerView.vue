@@ -499,7 +499,7 @@ function goBack() {
               class="btn btn-outline btn-block"
               @click="showRefs = !showRefs"
             >
-              {{ showRefs ? '▲ 收合參考全景照' : '📷 展開空間參考全景照（6 張）' }}
+              {{ showRefs ? '▲ 收合參考全景照' : `📷 展開空間參考全景照（${currentSpaceVisual.referenceImages.length} 張）` }}
             </button>
             <div v-if="showRefs" class="ref-grid">
               <a

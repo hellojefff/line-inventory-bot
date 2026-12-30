@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-30",
+  "version": "2026-12-30-da009",
   "spaces": {
     "DA-004": {
       "spaceName": "小教室",
@@ -228,6 +228,134 @@
                 { "id": "hs-1798566998952", "cellCode": "DA-004-Z05#B24-S1", "shortCode": "B24-S1", "label": "B24-S1", "x": 31.4, "y": 23.5, "w": 33.6, "h": 25 },
                 { "id": "hs-1798567011754", "cellCode": "DA-004-Z05#B24-S2", "shortCode": "B24-S2", "label": "B24-S2", "x": 19.1, "y": 51, "w": 66.7, "h": 10.6 }
               ]
+            }
+          ]
+        }
+      ]
+    },
+    "DA-009": {
+      "spaceName": "櫃台後方展示櫃及右方展示櫃",
+      "floorplanImage": "maps/DA-009/floorplan.webp",
+      "floorplanHotspots": [
+        {
+          "id": "fp-da009-z01",
+          "label": "櫃檯後方壁掛展示架",
+          "zoneIds": [
+            "DA-009-Z01"
+          ],
+          "x": 5,
+          "y": 2.5,
+          "w": 77.5,
+          "h": 6.8
+        },
+        {
+          "id": "fp-da009-z02",
+          "label": "櫃檯後方收納櫃與抽屜",
+          "zoneIds": [
+            "DA-009-Z02"
+          ],
+          "x": 6.5,
+          "y": 9.5,
+          "w": 76.3,
+          "h": 16.5
+        },
+        {
+          "id": "fp-da009-z03",
+          "label": "右方展示櫃-左側座",
+          "zoneIds": [
+            "DA-009-Z03"
+          ],
+          "x": 86,
+          "y": 42,
+          "w": 13.5,
+          "h": 24.5
+        },
+        {
+          "id": "fp-da009-z04",
+          "label": "右方展示櫃-右側座",
+          "zoneIds": [
+            "DA-009-Z04"
+          ],
+          "x": 86,
+          "y": 68.5,
+          "w": 13.5,
+          "h": 24.5
+        }
+      ],
+      "referenceImages": [
+        {
+          "title": "空間整體參考照",
+          "image": "maps/DA-009/ref_01_overall.webp"
+        }
+      ],
+      "zones": [
+        {
+          "zoneId": "DA-009-Z01",
+          "zoneName": "櫃檯後方壁掛展示架",
+          "coverImage": "maps/DA-009/DA-009-Z01_cover.webp",
+          "hotspotBoards": [
+            {
+              "boardId": "da009-z01-main",
+              "title": "櫃檯後方壁掛展示架（正面全景）",
+              "image": "maps/DA-009/DA-009-Z01_cover.webp",
+              "hotspots": []
+            }
+          ]
+        },
+        {
+          "zoneId": "DA-009-Z02",
+          "zoneName": "櫃檯後方收納櫃與抽屜",
+          "coverImage": "maps/DA-009/DA-009-Z02_cover.webp",
+          "hotspotBoards": [
+            {
+              "boardId": "da009-z02-main",
+              "title": "收納櫃與抽屜（正面全景）",
+              "image": "maps/DA-009/DA-009-Z02_cover.webp",
+              "hotspots": []
+            },
+            {
+              "boardId": "da009-z02-left",
+              "title": "左方收納櫃特寫（B5～B6）",
+              "image": "maps/DA-009/DA-009-Z02_02.webp",
+              "hotspots": []
+            },
+            {
+              "boardId": "da009-z02-mid",
+              "title": "中間抽屜及收納櫃特寫（B3～B4、B7～B8）",
+              "image": "maps/DA-009/DA-009-Z02_03.webp",
+              "hotspots": []
+            },
+            {
+              "boardId": "da009-z02-right",
+              "title": "右方收納櫃特寫（B9～B10）",
+              "image": "maps/DA-009/DA-009-Z02_04.webp",
+              "hotspots": []
+            }
+          ]
+        },
+        {
+          "zoneId": "DA-009-Z03",
+          "zoneName": "櫃台右方展示櫃-左側座",
+          "coverImage": "maps/DA-009/DA-009-Z03_cover.webp",
+          "hotspotBoards": [
+            {
+              "boardId": "da009-z03-main",
+              "title": "櫃台右方展示櫃-左側座（正面照）",
+              "image": "maps/DA-009/DA-009-Z03_cover.webp",
+              "hotspots": []
+            }
+          ]
+        },
+        {
+          "zoneId": "DA-009-Z04",
+          "zoneName": "櫃台右方展示櫃-右側座",
+          "coverImage": "maps/DA-009/DA-009-Z04_cover.webp",
+          "hotspotBoards": [
+            {
+              "boardId": "da009-z04-main",
+              "title": "櫃台右方展示櫃-右側座（正面照）",
+              "image": "maps/DA-009/DA-009-Z04_cover.webp",
+              "hotspots": []
             }
           ]
         }
