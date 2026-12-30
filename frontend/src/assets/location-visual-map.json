@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-30-v2",
+  "version": "2026-12-30-v3",
   "spaces": {
     "DA-004": {
       "spaceName": "小教室",
@@ -937,7 +937,38 @@
               "boardId": "da009-z01-main",
               "title": "櫃檯後方壁掛展示架（正面全景）",
               "image": "maps/DA-009/DA-009-Z01_cover.webp",
-              "hotspots": []
+              "hotspots": [
+                {
+                  "id": "hs-1798646897066",
+                  "cellCode": "DA-009-Z01#B1-S1",
+                  "shortCode": "B1-S1",
+                  "label": "B1-S1",
+                  "x": 8.5,
+                  "y": 42.6,
+                  "w": 77.5,
+                  "h": 6.5
+                },
+                {
+                  "id": "hs-1798646910303",
+                  "cellCode": "DA-009-Z01#B1-S2",
+                  "shortCode": "B1-S2",
+                  "label": "B1-S2",
+                  "x": 8.5,
+                  "y": 51.0,
+                  "w": 77.5,
+                  "h": 6.0
+                },
+                {
+                  "id": "hs-1798646919402",
+                  "cellCode": "DA-009-Z01#B1-S3",
+                  "shortCode": "B1-S3",
+                  "label": "B1-S3",
+                  "x": 8.5,
+                  "y": 58.0,
+                  "w": 77.5,
+                  "h": 5.6
+                }
+              ]
             }
           ]
         },
@@ -950,7 +981,158 @@
               "boardId": "da009-z02-main",
               "title": "收納櫃與抽屜（正面全景）",
               "image": "maps/DA-009/DA-009-Z02_cover.webp",
-              "hotspots": []
+              "hotspots": [
+                {
+                  "id": "hs-1798646723425",
+                  "cellCode": "DA-009-Z02#B2-S1",
+                  "shortCode": "B2-S1",
+                  "label": "B2-S1",
+                  "x": 10.0,
+                  "y": 67.2,
+                  "w": 76.0,
+                  "h": 5.4
+                },
+                {
+                  "id": "hs-1798646695577",
+                  "cellCode": "DA-009-Z02#B5-S1",
+                  "shortCode": "B5-S1",
+                  "label": "B5-S1",
+                  "x": 7.4,
+                  "y": 74.0,
+                  "w": 9.5,
+                  "h": 5.8
+                },
+                {
+                  "id": "hs-1798647007704",
+                  "cellCode": "DA-009-Z02#B5-S2",
+                  "shortCode": "B5-S2",
+                  "label": "B5-S2",
+                  "x": 7.4,
+                  "y": 81.5,
+                  "w": 9.5,
+                  "h": 6.5
+                },
+                {
+                  "id": "hs-da009-z02-b6-s1",
+                  "cellCode": "DA-009-Z02#B6-S1",
+                  "shortCode": "B6-S1",
+                  "label": "B6-S1",
+                  "x": 23.5,
+                  "y": 74.0,
+                  "w": 10.5,
+                  "h": 5.8
+                },
+                {
+                  "id": "hs-da009-z02-b6-s2",
+                  "cellCode": "DA-009-Z02#B6-S2",
+                  "shortCode": "B6-S2",
+                  "label": "B6-S2",
+                  "x": 23.5,
+                  "y": 81.5,
+                  "w": 10.5,
+                  "h": 6.5
+                },
+                {
+                  "id": "hs-1798647019216",
+                  "cellCode": "DA-009-Z02#B3-D1",
+                  "shortCode": "B3-D1",
+                  "label": "B3-D1",
+                  "x": 36.2,
+                  "y": 73.6,
+                  "w": 11.5,
+                  "h": 5.0
+                },
+                {
+                  "id": "hs-da009-z02-b7-s1",
+                  "cellCode": "DA-009-Z02#B7-S1",
+                  "shortCode": "B7-S1",
+                  "label": "B7-S1",
+                  "x": 36.2,
+                  "y": 79.4,
+                  "w": 11.5,
+                  "h": 4.8
+                },
+                {
+                  "id": "hs-da009-z02-b7-s2",
+                  "cellCode": "DA-009-Z02#B7-S2",
+                  "shortCode": "B7-S2",
+                  "label": "B7-S2",
+                  "x": 36.2,
+                  "y": 84.8,
+                  "w": 11.5,
+                  "h": 4.8
+                },
+                {
+                  "id": "hs-1798647028753",
+                  "cellCode": "DA-009-Z02#B4-D1",
+                  "shortCode": "B4-D1",
+                  "label": "B4-D1",
+                  "x": 50.5,
+                  "y": 73.6,
+                  "w": 10.5,
+                  "h": 5.0
+                },
+                {
+                  "id": "hs-da009-z02-b8-s1",
+                  "cellCode": "DA-009-Z02#B8-S1",
+                  "shortCode": "B8-S1",
+                  "label": "B8-S1",
+                  "x": 50.5,
+                  "y": 79.4,
+                  "w": 10.5,
+                  "h": 4.8
+                },
+                {
+                  "id": "hs-da009-z02-b8-s2",
+                  "cellCode": "DA-009-Z02#B8-S2",
+                  "shortCode": "B8-S2",
+                  "label": "B8-S2",
+                  "x": 50.5,
+                  "y": 84.8,
+                  "w": 10.5,
+                  "h": 4.8
+                },
+                {
+                  "id": "hs-1798647058393",
+                  "cellCode": "DA-009-Z02#B9-S1",
+                  "shortCode": "B9-S1",
+                  "label": "B9-S1",
+                  "x": 67.0,
+                  "y": 74.0,
+                  "w": 9.0,
+                  "h": 5.8
+                },
+                {
+                  "id": "hs-da009-z02-b9-s2",
+                  "cellCode": "DA-009-Z02#B9-S2",
+                  "shortCode": "B9-S2",
+                  "label": "B9-S2",
+                  "x": 67.0,
+                  "y": 81.5,
+                  "w": 9.0,
+                  "h": 6.5
+                },
+                {
+                  "id": "hs-da009-z02-b10-s1",
+                  "cellCode": "DA-009-Z02#B10-S1",
+                  "shortCode": "B10-S1",
+                  "label": "B10-S1",
+                  "x": 81.5,
+                  "y": 74.0,
+                  "w": 8.5,
+                  "h": 5.8
+                },
+                {
+                  "id": "hs-1798647051030",
+                  "cellCode": "DA-009-Z02#B10-S2",
+                  "shortCode": "B10-S2",
+                  "label": "B10-S2",
+                  "x": 81.5,
+                  "y": 81.5,
+                  "w": 8.5,
+                  "h": 6.5
+                }
+              ]
             },
             {
               "boardId": "da009-z02-left",
@@ -1038,7 +1220,7 @@
                   "shortCode": "B12-S1",
                   "label": "B12-S1",
                   "x": 10.5,
-                  "y": 68.0,
+                  "y": 68,
                   "w": 29.5,
                   "h": 7.2
                 },
@@ -1113,7 +1295,7 @@
                   "label": "B13-S5",
                   "x": 54.1,
                   "y": 55.9,
-                  "w": 30.0,
+                  "w": 30,
                   "h": 6.8
                 },
                 {
@@ -1123,7 +1305,7 @@
                   "label": "B14-S1",
                   "x": 54.8,
                   "y": 67.9,
-                  "w": 30.0,
+                  "w": 30,
                   "h": 7.2
                 },
                 {
