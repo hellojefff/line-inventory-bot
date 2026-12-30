@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, watch, nextTick } from 'vue';
+import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { callGasApi, ApiClientError } from '@/api/client';
 import { useAuthStore } from '@/stores/auth';
@@ -116,6 +116,28 @@ const breadcrumb = computed(() => {
   if (selectedLoc.value) parts.push(selectedLoc.value.spaceName);
   if (selectedZone.value) parts.push(selectedZone.value.zoneName);
   return parts.join(' ＞ ');
+});
+
+const browsingCapsuleText = computed(() => {
+  if (step.value === 'sites') return '尚未選擇格位（請選擇據點）';
+  if (step.value === 'floors') return `${selectedSite.value}（選擇樓層）`;
+  if (step.value === 'spaces') return `${selectedSite.value} ＞ ${selectedFloor.value}（選擇空間）`;
+  if (step.value === 'zones') {
+    return `${selectedSite.value} ＞ ${selectedFloor.value} ＞ ${selectedLoc.value?.spaceName || ''}（選擇區域）`;
+  }
+  return `${selectedSite.value} ＞ ${selectedFloor.value} ＞ ${selectedLoc.value?.spaceName || ''} ＞ ${selectedZone.value?.zoneName || ''}（請點選格位）`;
+});
+
+watch(
+  browsingCapsuleText,
+  (val) => {
+    stocktakeStore.setBrowsingLabel(val);
+  },
+  { immediate: true }
+);
+
+onUnmounted(() => {
+  stocktakeStore.setBrowsingLabel('');
 });
 
 function getZoneCoverImage(zoneId: string): string {

@@ -14,6 +14,9 @@ const showLogoutConfirm = ref(false);
 const loggingOut = ref(false);
 
 const locationLabel = computed(() => {
+  if (route.path === '/locations' && stocktakeStore.browsingLabel) {
+    return stocktakeStore.browsingLabel;
+  }
   const loc = stocktakeStore.currentLocation;
   if (!loc) return '尚未選擇格位（點此選櫃）';
   return loc.displayTitle || `[${loc.shortCode}] ${loc.siteName} ${loc.spaceName} ${loc.shelfName}`;
@@ -24,6 +27,7 @@ async function handleConfirmLogout() {
   try {
     await authStore.logout();
     stocktakeStore.setLocation(null);
+    stocktakeStore.setBrowsingLabel('');
     stocktakeStore.clearLastBatch();
     showLogoutConfirm.value = false;
     await router.replace('/bind');

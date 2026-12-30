@@ -17,10 +17,15 @@ export interface LastBatchInfo {
 
 export const useStocktakeStore = defineStore('stocktake', () => {
   const currentLocation = ref<LocationInfo | null>(null);
+  const browsingLabel = ref('');
   const lastBatch = ref<LastBatchInfo | null>(null);
 
   function setLocation(loc: LocationInfo | null) {
     currentLocation.value = loc;
+  }
+
+  function setBrowsingLabel(label: string) {
+    browsingLabel.value = label;
   }
 
   async function resolveCell(cellCode: string): Promise<LocationInfo> {
@@ -68,8 +73,10 @@ export const useStocktakeStore = defineStore('stocktake', () => {
 
   return {
     currentLocation,
+    browsingLabel,
     lastBatch,
     setLocation,
+    setBrowsingLabel,
     resolveCell,
     recordBatchResult,
     updateLogRecord,
