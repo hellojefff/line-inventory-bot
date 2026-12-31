@@ -1,8 +1,12 @@
 export type ApiErrorCode =
   | 'OK'
   | 'UNAUTHORIZED'
+  | 'FORBIDDEN'
   | 'USER_DISABLED'
   | 'NEED_FULL_PHONE'
+  | 'NEED_PIN'
+  | 'PIN_MISMATCH'
+  | 'PIN_NOT_CONFIGURED'
   | 'USER_NOT_FOUND'
   | 'PHONE_MISMATCH'
   | 'AMBIGUOUS_SHORT_CODE'
@@ -25,18 +29,44 @@ export interface ApiEnvelope<T = Record<string, unknown>> {
   data: T;
 }
 
+export type UserRole = 'volunteer' | 'manager' | 'admin';
+
 export interface UserInfo {
   userId: string;
   name: string;
   dept: string;
   title: string;
-  role: 'VOLUNTEER' | 'ADMIN';
+  role: UserRole;
+  siteName?: string;
 }
 
 export interface BindResponseData {
   token: string;
   expiresAt: string;
+  role?: UserRole;
   user: UserInfo;
+}
+
+export interface VerifyPinResponseData {
+  token: string;
+  expiresAt: string;
+  role: UserRole;
+  user: UserInfo;
+}
+
+export interface SwitchableUserItem {
+  userId: string;
+  name: string;
+  dept: string;
+  title: string;
+  role: UserRole;
+  siteName: string;
+  requiresPin: boolean;
+  pinConfigured: boolean;
+}
+
+export interface ListUsersResponseData {
+  users: SwitchableUserItem[];
 }
 
 export interface MeResponseData {
@@ -296,4 +326,94 @@ export interface SpaceVisualConfig {
 export interface LocationVisualMapConfig {
   version: string;
   spaces: Record<string, SpaceVisualConfig>;
+}
+
+// ==================== v3.2 盤點進度統計報表型別 ====================
+
+export interface ReportSiteOption {
+  siteCode: string;
+  siteName: string;
+}
+
+export interface ReportKpi {
+  totalCells: number;
+  countedCells: number;
+  uncountedCells: number;
+  completionRate: number;
+  lastCountedAt: string;
+}
+
+export interface ReportUncountedCell {
+  cellCode: string;
+  shortCode: string;
+  cellName: string;
+  boxName: string;
+  defaultItem: string;
+}
+
+export interface ReportZoneSummary {
+  zoneId: string;
+  zoneName: string;
+  totalCells: number;
+  countedCells: number;
+  uncountedCells: number;
+  completionRate: number;
+  lastCountedAt: string;
+  uncountedList: ReportUncountedCell[];
+}
+
+export interface ReportSpaceSummary {
+  locId: string;
+  floorName: string;
+  spaceName: string;
+  totalCells: number;
+  countedCells: number;
+  uncountedCells: number;
+  completionRate: number;
+  lastCountedAt: string;
+  zones: ReportZoneSummary[];
+}
+
+export interface ReportSiteSummary {
+  siteCode: string;
+  siteName: string;
+  totalCells: number;
+  countedCells: number;
+  uncountedCells: number;
+  completionRate: number;
+  lastCountedAt: string;
+  spaces: ReportSpaceSummary[];
+}
+
+export interface ReportCellDetail {
+  siteCode: string;
+  siteName: string;
+  floorName: string;
+  locId: string;
+  spaceName: string;
+  zoneId: string;
+  zoneName: string;
+  boxName: string;
+  cellCode: string;
+  shortCode: string;
+  cellName: string;
+  status: 'COUNTED' | 'UNCOUNTED';
+  lastCountedAt: string;
+  lastCountedBy: string;
+  skuCount: number;
+  totalQty: number;
+  itemsSummary: string;
+}
+
+export interface ReportSummaryResponseData {
+  generatedAt: string;
+  cached: boolean;
+  role: UserRole;
+  selectedSite: string;
+  canSwitchSite: boolean;
+  canExport: boolean;
+  availableSites: ReportSiteOption[];
+  kpi: ReportKpi;
+  sites: ReportSiteSummary[];
+  details: ReportCellDetail[];
 }

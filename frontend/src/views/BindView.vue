@@ -10,7 +10,9 @@ const authStore = useAuthStore();
 
 const name = ref('');
 const phone = ref('');
+const pin = ref('');
 const needFullPhone = ref(false);
+const needPin = ref(false);
 const loading = ref(false);
 const errorMsg = ref('');
 
@@ -38,11 +40,16 @@ async function handleBind() {
     errorMsg.value = '系統有同名同末碼的志工，請輸入完整 10 碼手機號碼。';
     return;
   }
+  const cleanPin = pin.value.trim();
+  if (needPin.value && !/^\d{4,6}$/.test(cleanPin)) {
+    errorMsg.value = '請輸入 4～6 碼數字 PIN 碼。';
+    return;
+  }
 
   loading.value = true;
   errorMsg.value = '';
   try {
-    await authStore.bind(cleanName, cleanPhone);
+    await authStore.bind(cleanName, cleanPhone, needPin.value ? cleanPin : undefined);
     const redirect =
       typeof route.query.redirect === 'string' && route.query.redirect.startsWith('/')
         ? route.query.redirect
@@ -53,6 +60,9 @@ async function handleBind() {
       if (err.code === 'NEED_FULL_PHONE') {
         needFullPhone.value = true;
         errorMsg.value = '檢測到同名且末 4 碼相同的志工，請改輸入完整 10 碼手機號碼。';
+      } else if (err.code === 'NEED_PIN') {
+        needPin.value = true;
+        errorMsg.value = err.message || '此帳號具管理／負責人權限，請輸入 4～6 碼 PIN 碼。';
       } else {
         errorMsg.value = err.message;
       }
@@ -116,6 +126,21 @@ async function handleBind() {
             class="input"
             :placeholder="phonePlaceholder"
             autocomplete="tel"
+            :disabled="loading"
+          />
+        </div>
+
+        <div v-if="needPin" class="field">
+          <label class="field-label" for="bindPin">🔒 安全 PIN 碼（4～6 碼）</label>
+          <input
+            id="bindPin"
+            v-model="pin"
+            type="password"
+            inputmode="numeric"
+            maxlength="6"
+            autocomplete="off"
+            class="input mono"
+            placeholder="請輸入 4～6 碼 PIN 碼"
             :disabled="loading"
           />
         </div>

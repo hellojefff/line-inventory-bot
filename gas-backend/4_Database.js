@@ -1034,7 +1034,7 @@ function correctRecordByLogId(authUser, payload) {
 
     const targetRow = logData[targetIdx];
     const ownerId = uidIdx !== undefined && targetRow[uidIdx] ? targetRow[uidIdx].toString().trim() : '';
-    const isAdmin = authUser && authUser.role === 'ADMIN';
+    const isAdmin = isAdminRole_(authUser);
     if (!isAdmin && (!authUser || ownerId !== authUser.userId)) {
       throw createAppError(ERR_CODE.LOG_FORBIDDEN, '僅限原操作人員或管理員更正此筆紀錄');
     }
@@ -1158,7 +1158,7 @@ function voidRecordByLogId(authUser, payload) {
 
     const targetRow = logData[targetIdx];
     const ownerId = uidIdx !== undefined && targetRow[uidIdx] ? targetRow[uidIdx].toString().trim() : '';
-    const isAdmin = authUser && authUser.role === 'ADMIN';
+    const isAdmin = isAdminRole_(authUser);
     if (!isAdmin && (!authUser || ownerId !== authUser.userId)) {
       throw createAppError(ERR_CODE.LOG_FORBIDDEN, '僅限原操作人員或管理員作廢此筆紀錄');
     }

@@ -4,7 +4,9 @@ import LocationPickerView from '@/views/LocationPickerView.vue';
 import StocktakeView from '@/views/StocktakeView.vue';
 import InboundView from '@/views/InboundView.vue';
 import HotspotEditorView from '@/views/HotspotEditorView.vue';
+import ReportsView from '@/views/ReportsView.vue';
 import { TOKEN_STORAGE_KEY } from '@/api/client';
+import { useAuthStore } from '@/stores/auth';
 
 const router = createRouter({
   history: createWebHashHistory(),
@@ -38,10 +40,16 @@ const router = createRouter({
       meta: { title: '零庫存雙照建檔' }
     },
     {
+      path: '/reports',
+      name: 'reports',
+      component: ReportsView,
+      meta: { title: '盤點進度統計報表' }
+    },
+    {
       path: '/admin/hotspot-editor',
       name: 'hotspot-editor',
       component: HotspotEditorView,
-      meta: { title: '管理員熱區框選工具' }
+      meta: { title: '管理員熱區框選工具', requiresAdmin: true }
     },
     {
       path: '/:pathMatch(.*)*',
@@ -59,10 +67,20 @@ router.beforeEach((to) => {
     };
   }
   if (to.path === '/bind' && hasToken) {
-    const redirect = typeof to.query.redirect === 'string' && to.query.redirect.startsWith('/')
-      ? to.query.redirect
-      : '/locations';
+    const redirect =
+      typeof to.query.redirect === 'string' && to.query.redirect.startsWith('/')
+        ? to.query.redirect
+        : '/locations';
     return redirect;
+  }
+  if (to.meta.requiresAdmin) {
+    const authStore = useAuthStore();
+    if (!authStore.isAdmin) {
+      authStore.setPermissionNotice(
+        '⚠️ 權限不足：「熱區框選工具」僅限系統管理員（admin）存取。'
+      );
+      return '/locations';
+    }
   }
   return true;
 });

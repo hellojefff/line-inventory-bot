@@ -19,9 +19,7 @@ const authStore = useAuthStore();
 const treeStore = useLocationTreeStore();
 const visualMapStore = useVisualMapStore();
 
-const canAccess = computed(
-  () => authStore.user?.role === 'ADMIN' || import.meta.env.DEV
-);
+const canAccess = computed(() => authStore.isAdmin);
 
 // 可編輯之深拷貝設定資料（優先載入本機草稿，否則載入打包正式版）
 const mapData = ref<LocationVisualMapConfig>(
@@ -488,7 +486,7 @@ function onImportJsonFile(event: Event) {
     <section v-if="!canAccess" class="card">
       <h1 class="page-title">🔒 需要管理員權限</h1>
       <div class="alert alert-error">
-        熱區框選工具僅限管理員（<code>ADMIN</code>）或本機開發環境使用。
+        熱區框選工具僅限系統管理員（<code>admin</code>）使用。
       </div>
       <button
         type="button"

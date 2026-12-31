@@ -56,10 +56,15 @@ function handleApiRequest(requestBody) {
   }
 
   try {
-    // 1. 免 Token 端點：實名綁定
+    // 1. 免 Token 端點：實名綁定 / 人員切換 PIN 驗證
     if (action === 'auth.bind') {
       const bindResult = bindVolunteerSession(payload);
       return rawJsonTextOutput_(buildSuccessJson_(bindResult, '認證成功'));
+    }
+
+    if (action === 'auth.verifyPin') {
+      const verifyResult = verifyPinAndIssueSession(payload, token);
+      return rawJsonTextOutput_(buildSuccessJson_(verifyResult, '身分驗證成功'));
     }
 
     // 2. 其他所有端點強制驗證 Session Token
@@ -107,10 +112,19 @@ function dispatchApiAction_(action, authUser, payload, clientRequestId) {
             name: authUser.name,
             dept: authUser.dept,
             title: authUser.title,
-            role: authUser.role
+            role: authUser.role,
+            siteName: authUser.siteName
           }
         }
       };
+
+    case 'auth.listUsers': {
+      const listRes = listSwitchableUsers();
+      return {
+        message: '取得人員清單成功',
+        data: listRes
+      };
+    }
 
     case 'auth.logout': {
       const res = revokeSessionToken(authUser.token);
@@ -353,6 +367,7 @@ function dispatchApiAction_(action, authUser, payload, clientRequestId) {
         items: payload.items,
         clientRequestId: clientRequestId
       });
+      invalidateReportCache_();
       return {
         message: `成功寫入 ${batchRes.count} 筆盤點紀錄`,
         data: batchRes
@@ -365,6 +380,7 @@ function dispatchApiAction_(action, authUser, payload, clientRequestId) {
         newQty: payload.newQty,
         newItemName: payload.newItemName
       });
+      invalidateReportCache_();
       return {
         message: `已更正紀錄 ${correctRes.logId}`,
         data: correctRes
@@ -377,6 +393,7 @@ function dispatchApiAction_(action, authUser, payload, clientRequestId) {
       const voidRes = voidRecordByLogId(authUser, {
         logId: payload.logId
       });
+      invalidateReportCache_();
       return {
         message: voidRes.alreadyVoided
           ? `紀錄 ${voidRes.logId} 先前已作廢`
@@ -385,10 +402,22 @@ function dispatchApiAction_(action, authUser, payload, clientRequestId) {
       };
     }
 
-    // ==================== 管理員維護端點（僅限 ADMIN） ====================
+    // ==================== 盤點進度與統計報表 ====================
+    case 'report.summary': {
+      const reportRes = getInventoryReportSummary(authUser, {
+        siteCode: payload.siteCode,
+        forceRefresh: payload.forceRefresh
+      });
+      return {
+        message: reportRes.cached ? '取得盤點報表成功（快取）' : '盤點報表計算完成',
+        data: reportRes
+      };
+    }
+
+    // ==================== 管理員維護端點（僅限 admin） ====================
     case 'admin.healthCheck': {
-      if (!authUser || authUser.role !== 'ADMIN') {
-        throw createAppError(ERR_CODE.LOG_FORBIDDEN, '僅限管理員 (ADMIN) 執行此操作');
+      if (!isAdminRole_(authUser)) {
+        throw createAppError(ERR_CODE.FORBIDDEN, '僅限系統管理員 (admin) 執行此操作');
       }
       const report = runDataHealthCheck();
       return {
@@ -398,8 +427,8 @@ function dispatchApiAction_(action, authUser, payload, clientRequestId) {
     }
 
     case 'admin.ensureSchema': {
-      if (!authUser || authUser.role !== 'ADMIN') {
-        throw createAppError(ERR_CODE.LOG_FORBIDDEN, '僅限管理員 (ADMIN) 執行此操作');
+      if (!isAdminRole_(authUser)) {
+        throw createAppError(ERR_CODE.FORBIDDEN, '僅限系統管理員 (admin) 執行此操作');
       }
       const schemaRes = ensureV3Schema();
       return {

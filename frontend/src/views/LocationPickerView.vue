@@ -32,9 +32,7 @@ const currentCellCode = computed(() => {
 });
 
 const visualMap = computed(() => visualMapStore.visualMap);
-const isAdminOrDev = computed(
-  () => authStore.user?.role === 'ADMIN' || import.meta.env.DEV
-);
+const isAdminOrDev = computed(() => authStore.isAdmin);
 
 // 短碼快查
 const shortCodeInput = ref('');

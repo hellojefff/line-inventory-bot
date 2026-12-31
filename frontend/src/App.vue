@@ -3,8 +3,10 @@ import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useRoute } from 'vue-router';
 import { registerSW } from 'virtual:pwa-register';
 import TopStatusBar from '@/components/TopStatusBar.vue';
+import { useAuthStore } from '@/stores/auth';
 
 const route = useRoute();
+const authStore = useAuthStore();
 const showTopBar = computed(() => !route.meta.public);
 
 const updateAvailable = ref(false);
@@ -90,7 +92,22 @@ async function applyUpdate() {
     </div>
 
     <TopStatusBar v-if="showTopBar" />
-    <main class="page-container">
+    <main class="page-container" :class="{ 'wide-page': route.path === '/reports' }">
+      <div
+        v-if="authStore.permissionNotice"
+        class="alert alert-warn perm-notice"
+        role="alert"
+      >
+        <span>{{ authStore.permissionNotice }}</span>
+        <button
+          type="button"
+          class="perm-close-btn"
+          aria-label="關閉提示"
+          @click="authStore.clearPermissionNotice()"
+        >
+          ✕
+        </button>
+      </div>
       <router-view />
     </main>
   </div>
@@ -128,5 +145,25 @@ async function applyUpdate() {
 .update-banner-btn:disabled {
   opacity: 0.7;
   cursor: not-allowed;
+}
+
+.perm-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.perm-close-btn {
+  flex-shrink: 0;
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 8px;
+  border: 1px solid #f59e0b;
+  background: #ffffff;
+  color: #b45309;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
 }
 </style>
